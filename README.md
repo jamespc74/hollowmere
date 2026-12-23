@@ -2,7 +2,7 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Cloudflare Pages.
 
-Current version: 284
+Current version: 285
 
 Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
 
@@ -13,3 +13,5 @@ Leaderboard checks: `node tests/leaderboards-unit.cjs` and `CHROMIUM_PATH=/path/
 Dungeon reward checks: `CHROMIUM_PATH=/path/to/chromium node tests/dungeon-loot-smoke.cjs` (Playwright required). Tests run without real player data.
 
 Mythic+ checks: `CHROMIUM_PATH=/path/to/chromium node tests/mythic-affix-smoke.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/mythic-benchmark.cjs` (set `CONFIGS` and `SEEDS` for a larger local benchmark). Fixtures exercise the real automated combat loop and block production requests.
+
+Mobile layout checks: `CHROMIUM_PATH=/path/to/chromium node tests/mobile-layout-smoke.cjs` (Playwright required). Runs entirely offline across phone and desktop viewports.

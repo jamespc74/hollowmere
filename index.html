@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=284;
+window.MYTHORIA_BUILD=285;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -1702,6 +1702,59 @@ header.top{background:transparent}
  .cc-foot{position:sticky;bottom:0;z-index:5;margin:12px -12px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(13,15,25,.92),#0d0f19);border-radius:0 0 12px 12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
  .cc-foot .btn{min-height:44px;flex:1}
 }
+/* v285: phone-first layout. Keep combat controls and inventory within the viewport. */
+@media (max-width:760px){
+ body{padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px));padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ body[data-page="adv"] header.top,body[data-page="hero"] header.top,body[data-page="bag"] header.top{padding-top:8px!important;padding-bottom:8px!important}
+ header.top .ibtns{gap:6px;min-width:0;flex-wrap:nowrap}
+ .top .hcur{min-width:0}.top .hcur .curbtn,.top .onb{padding-inline:9px!important;font-size:.88rem!important;gap:5px!important;min-height:40px!important}
+ .top .onb #online{font-size:.88rem!important}.top .hcur .curbtn{max-width:100%}
+ #pg-adv .combat .stage{height:clamp(120px,calc(100vh - 505px),275px);height:clamp(120px,calc(100dvh - 505px),275px)}
+ #pg-adv .combat .stage.raid,#pg-adv .combat .stage.wbm{height:clamp(148px,calc(100vh - 455px),280px);height:clamp(148px,calc(100dvh - 455px),280px)}
+ #pg-adv .combat{border-radius:12px;overflow:visible}
+ #pg-adv .tfr{padding:8px 12px 6px;border-radius:12px 12px 0 0}
+ #pg-adv .tfr .nm{gap:5px}#pg-adv .tfr #tLvl{white-space:nowrap;flex:none}
+ #pg-adv .pbar{padding:8px 10px;gap:4px}
+ #pg-adv .frame{min-width:0}#pg-adv .fi{min-width:0}#pg-adv .pnm{gap:5px}#pName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #pg-adv .actions{padding:0 10px 8px;gap:6px;min-width:0}
+ #abar{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px!important;width:100%;max-width:100%;min-width:0}
+ #abar .ab{width:100%;min-width:44px;height:clamp(44px,12vw,54px);border-radius:8px;font-size:1.35rem}
+ #pg-adv .actions .sp1{display:none}#pg-adv .actions .party:not(:empty){flex:1 1 100%;min-width:0}#pg-adv .actions .party:empty{display:none}
+ #pg-adv .xpwrap{padding:3px 10px 9px}#pg-adv .xpwrap .bar{height:16px}
+ #pg-adv .chrow{margin-top:8px;gap:6px}#pg-adv .chb{padding:9px 10px;min-height:44px;min-width:0}#pg-adv .chbt{min-width:0;overflow-wrap:anywhere}
+ #lootTk{margin-top:8px;min-height:44px}
+ #heroBody .cscr{margin-bottom:8px}#heroBody .cs-top{gap:6px;padding:8px 10px 0}#heroBody .cs-tb{gap:4px}#heroBody .cs-tb .btn{min-height:40px;min-width:0;padding:6px 3px;white-space:normal;line-height:1.15}
+ #heroBody .cs-stage{gap:5px;padding:5px 7px 2px}#heroBody .cs-col{gap:6px}#heroBody .cs-stage .ct{width:clamp(50px,16vw,70px)}
+ #heroBody .cs-bar{gap:6px;padding:4px 8px 8px}#heroBody .cround{width:56px;height:56px}#heroBody .cs-pow{gap:6px;padding:5px 12px 5px 6px}#heroBody .cs-pow .cpi{width:28px;height:28px}
+ #heroBody .cs-stats{padding:8px 6px;gap:6px 2px}#heroBody .cs-btns{gap:6px;padding:8px}
+ #heroBody .cs-btns .cpill{min-height:44px;padding:8px 4px;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+ #bagBody,.pgrid>.col{min-width:0}#bagBody .bgp{min-width:0}
+ #bagBody .bgtb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #bagBody .bgtb .btn{min-width:0;width:100%;min-height:44px;white-space:normal;line-height:1.15;padding:6px 4px}
+ #bagBody .bkg2{flex-wrap:wrap}#bagBody .bkin{min-width:0;flex:1 1 100%}#bagBody .bkg2 .btn{flex:1 1 0!important;min-height:44px}
+ #bagBody .bag{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#bagBody .bag .cellw,#bagBody .bag .cell{min-width:0}
+ #bagBody .bgrul{min-height:44px}
+ .page.win:not(.wpop)>:first-child{margin-top:0!important}.page.win:not(.wpop)>:last-child{margin-bottom:0!important}
+ .page.win:not(.wpop)>.wint{position:sticky;top:0;z-index:3;background:#161520f2;padding:7px 6px;border-radius:10px;border-bottom:1px solid #ffffff1a;min-height:44px}
+ .page.win>.wint .btn,.overlay.on .modal>.row .btn{min-height:40px}
+ .page.win.wpop{top:calc(50dvh - 32px - env(safe-area-inset-bottom,0px)/2)!important;max-height:calc(100dvh - 100px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));overscroll-behavior:contain}
+ .page.win.wpop>.wint{position:sticky;top:0;z-index:4;background:#161520f5;padding:5px 4px;border-radius:8px;min-height:44px}
+ #drawer.on{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overscroll-behavior:contain}
+ #drawer .dhead{position:sticky;top:0;background:#161520f5;z-index:4;padding:4px 2px;border-radius:8px}#drawerClose{min-width:44px;min-height:44px}
+ #drawer .ditem{min-width:0}#drawer .ditem b,#drawer .ditem .dsub{overflow-wrap:anywhere}
+ #cbox input,#chatPanel input,#mailBody input,#mailBody textarea,#wikiBody input{font-size:16px!important}
+ .overlay .modal{max-width:100%;overscroll-behavior:contain}
+ .bnav button{min-height:60px;letter-spacing:.02em}.bnav button .ic .gi{width:22px;height:22px}
+}
+@media (max-width:360px){
+ #pg-adv .combat .stage{height:clamp(120px,calc(100dvh - 465px),210px)}
+ .top .hcur .curbtn,.top .onb{padding-inline:6px!important;font-size:.8rem!important}.top .onb #online{font-size:.8rem!important}
+ #abar{gap:4px!important}#abar .ab{font-size:1.2rem}
+ #heroBody .cs-stats{grid-template-columns:repeat(5,minmax(0,1fr))}#heroBody .csx small{font-size:.62rem}#heroBody .csx b{font-size:.82rem}
+ #heroBody .cs-tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#heroBody .cs-tb .btn:last-child{grid-column:span 2}
+ #heroBody .cs-bar .cround{width:54px;height:54px}#heroBody .cround b{font-size:.64rem}#heroBody .cround small{font-size:.57rem;line-height:1.05}#heroBody .cs-pow b{font-size:1.2rem}
+}
+
 </style>
 
 <header class="top">
@@ -2626,6 +2679,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-mobile-285',t:Date.UTC(2026,11,23,22,40),title:'Version 285: smoother phone layout',body:['The Adventure battle window now adapts to your phone’s screen, keeping abilities, health and experience easier to reach.','Bag actions fit in two tidy rows, without horizontal scrolling; Hero equipment and upgrade controls use space more efficiently.','Mobile window headers stay within reach, More is easier to scroll, and chat and mail typing fields are easier to use. Desktop layout, combat balance and all saved progress are unchanged.']},
  {id:'u2026-12-23-mythic-284',t:Date.UTC(2026,11,23,21,40),title:'Version 284: fairer Mythic+ keys',body:['Arcane Shell no longer returns after being broken. An intact shield recovers a quarter of its maximum strength every six seconds, so it rewards breaking the shield instead of punishing you after success.','Whisperwood key enemies regenerate more slowly, and Mythic+ class-specific scaling is adjusted to smooth the mid-level difficulty spike and bring endgame clear times closer together.','Normal combat, dungeon and raid difficulties outside timed keys, existing loot and ratings are unchanged.']},
  {id:'u2026-12-23-dungeon-loot-283',t:Date.UTC(2026,11,23,21,20),title:'Version 283: dungeon rewards and Great Vault',body:['Dungeon clears now always give a small upgrade-material reward: Normal grants 2 Upgrade Stones; Heroic grants 4 Upgrade Stones and 1 Tempering Core; Mythic grants 6 Upgrade Stones, 2 Tempering Cores and a Key Shard.','The Great Vault now awards the advertised item level, with a weekly item one level above ordinary key loot up to item level 106. Mythic raid first-clear gear matches its raid item-level cap.','Loot tables now show actual reward odds, active offerings, first-clear bonuses, and reduced rewards for a raid whose weekly loot has been claimed. No gear, keys or progression were reset.']},
  {id:'u2026-12-23-leaderboards-282',t:Date.UTC(2026,11,23,20,25),title:'Version 282: fairer leaderboards',body:['Hero DPS and Best burst now load their own ranking data. Hero DPS excludes temporary combat, food, elixir, zone, and party bonuses.','Online rankings display checked scores only, and distinguish pending scores. New best burst measurements require a full 30 seconds on the same hero. Fishing weight limits now account for ascended zones. Existing records and character saves are retained.']},
