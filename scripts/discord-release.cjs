@@ -64,7 +64,7 @@ function payload(notes) {
   const title = ('Mythoria ' + notes.title.replace(/^Version\s+/i, 'v')).slice(0, 256);
   let description = notes.items.map(x => '• ' + x).join('\n\n');
   if (description.length > 3900) description = description.slice(0,3900) + '…';
-  return { allowed_mentions: { parse: [] }, embeds: [{ title, description, color: 0xd9a441, url: LIVE, footer: {text: 'Production release verified • Refresh the game to update.'} }] };
+  return { username: 'Mythoria Updates', allowed_mentions: { parse: [] }, embeds: [{ title, description, color: 0xd9a441, url: LIVE, footer: {text: 'Production release verified • Refresh the game to update.'} }] };
 }
 const hash = value => createHash('sha256').update(value).digest('hex');
 async function verifyLive(source, version) {
