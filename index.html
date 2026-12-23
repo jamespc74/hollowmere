@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=283;
+window.MYTHORIA_BUILD=284;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -2626,6 +2626,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-mythic-284',t:Date.UTC(2026,11,23,21,40),title:'Version 284: fairer Mythic+ keys',body:['Arcane Shell no longer returns after being broken. An intact shield recovers a quarter of its maximum strength every six seconds, so it rewards breaking the shield instead of punishing you after success.','Whisperwood key enemies regenerate more slowly, and Mythic+ class-specific scaling is adjusted to smooth the mid-level difficulty spike and bring endgame clear times closer together.','Normal combat, dungeon and raid difficulties outside timed keys, existing loot and ratings are unchanged.']},
  {id:'u2026-12-23-dungeon-loot-283',t:Date.UTC(2026,11,23,21,20),title:'Version 283: dungeon rewards and Great Vault',body:['Dungeon clears now always give a small upgrade-material reward: Normal grants 2 Upgrade Stones; Heroic grants 4 Upgrade Stones and 1 Tempering Core; Mythic grants 6 Upgrade Stones, 2 Tempering Cores and a Key Shard.','The Great Vault now awards the advertised item level, with a weekly item one level above ordinary key loot up to item level 106. Mythic raid first-clear gear matches its raid item-level cap.','Loot tables now show actual reward odds, active offerings, first-clear bonuses, and reduced rewards for a raid whose weekly loot has been claimed. No gear, keys or progression were reset.']},
  {id:'u2026-12-23-leaderboards-282',t:Date.UTC(2026,11,23,20,25),title:'Version 282: fairer leaderboards',body:['Hero DPS and Best burst now load their own ranking data. Hero DPS excludes temporary combat, food, elixir, zone, and party bonuses.','Online rankings display checked scores only, and distinguish pending scores. New best burst measurements require a full 30 seconds on the same hero. Fishing weight limits now account for ascended zones. Existing records and character saves are retained.']},
  {id:'u2026-12-23-reconnect-281',t:Date.UTC(2026,11,23,20,6),title:'Version 281: more reliable realm connection',body:['If the initial multiplayer connection fails, Mythoria now retries automatically instead of staying stuck in Solo mode. The status shows Connecting, Reconnecting or Offline as appropriate.','You can also reopen Account and tap Retry realm connection. Firebase sign-in retries are coordinated so they do not start duplicate sign-in requests. Existing character saves and multiplayer data are unchanged.']},
@@ -4267,7 +4268,7 @@ function die(){
  if(RL) RL.deaths++;
  if(run&&run.tw&&!(talM('last')&&Date.now()>(T.ls||0))){ towerFail(); return; }
  if(talM('last')&&Date.now()>(T.ls||0)){ T.ls=Date.now()+60000; S.hp=Math.round(stats().hp*.2); float('Last Stand','heal','p'); log(`<b>Last Stand!</b> You refuse to fall.`,'abl'); return; }
- if(run&&run.key){ if(T.target&&run.mobs[run.i]) run.mobs[run.i].hp=Math.max(1,Math.round(T.target.hp)); S.dead=true; S.deadT=4; S.hp=0; T.target=null; T.dots=[]; T.cast=null; T.stun=0; T.respawn=0.5; run.deaths++; run.t+=15;
+ if(run&&run.key){ if(T.target&&run.mobs[run.i]){ const m=run.mobs[run.i]; m.hp=Math.max(1,Math.round(T.target.hp)); if(T.target.ashMax>0){ m.ash=Math.max(0,T.target.ash||0); m.ashT=T.target.ashT||0; } } S.dead=true; S.deadT=4; S.hp=0; T.target=null; T.dots=[]; T.cast=null; T.stun=0; T.respawn=0.5; run.deaths++; run.t+=15;
   log(`<b>You fall.</b> The trial clock loses 15 seconds. You rise again shortly.`,'hurt'); dirty=true; return; }
  S.dead=true; S.deadT=6; S.hp=0; T.target=null; T.boss=false; T.dots=[]; T.cast=null; T.stun=0;
  const loss=Math.min(Math.floor(S.gold*.05),S.lvl*100); S.gold-=loss;
@@ -4297,7 +4298,7 @@ const KAFX={
   rime:{n:'Rime Tide',d:'Every 20 seconds a wave of frost hits you for 10% of your health. Shields absorb it.',ic:'\u2744'},
  blood:{n:'Bloodthirsty',d:'Enemies heal for 25% of the damage they deal to you. Hit hard and kill fast, or take less damage.',ic:'\u2766'},
  caut:{n:'Cauterizing Aura',d:'All healing you receive is 40% weaker, companion healing included. Bring health and damage reduction.',ic:'\u2668'},
- shell:{n:'Arcane Shell',d:'Every enemy starts behind an arcane shell worth 20% of its health. A shell that is not broken within 6 seconds returns. Burst it down.',ic:'\u25C8'},
+ shell:{n:'Arcane Shell',d:'Every enemy starts behind a shell worth 20% of its health. In Mythic+ an intact shell restores 25% of its maximum every 6 seconds; once broken, it stays down.',ic:'\u25C8'},
  corr:{n:'Corrosive Stacks',d:'Each enemy hit adds Corrosion (up to 10 stacks): +3% damage taken and 0.25% of your health per second per stack. Killing the enemy clears it.',ic:'\u2623'}};
 const KAFX_OLD={
  fort:{n:'Fortified',d:'Non-boss enemies have 25% more health and deal 15% more damage.',ic:'⛨'},
@@ -4316,6 +4317,9 @@ const ksLim=i=>Math.round(((DUNG[i]&&DUNG[i].raid)?300:150+i*8));
 /* key monsters are sized from a realistic endgame hero (average gear times about +8), with a per-class factor measured from simulations so every class clears keys at the same pace */
 const KSCL={warrior:.63,priest:.6,mage:.93,rogue:.7}, KSX=6.9;
 const ksRef=L=>gateRef(L).dps*KSX*(KSCL[S.cls]||1);
+/* Keys already normalize encounter HP by class. Smooth the mid-level spike for fragile builds and the late rogue/warrior pacing gap; Tower and open-world use the original reference. */
+function ksClassAdj(L,cls){ const early=clamp((L-20)/15,0,1)*clamp((75-L)/25,0,1), late=clamp((L-70)/30,0,1); if(cls==='rogue') return {hp:1-.14*early+.18*late,dm:1-.16*early}; if(cls==='mage') return {hp:1-.12*early,dm:1-.07*early}; if(cls==='warrior') return {hp:1-.08*late,dm:1}; return {hp:1,dm:1}; }
+function ksShellTick(m,dt){ if(!m||m.hp<=0||!(m.ashMax>0)||!(m.ash>0)) return; m.ashT=(m.ashT||0)+dt; if(m.ashT>=6){ m.ashT=0; m.ash=Math.min(m.ashMax,m.ash+Math.round(m.ashMax*.25)); float('Shell regenerates','hurt','t'); } }
 const ksEligible=()=>DUNG.map((d,i)=>i).filter(i=>{ const d=DUNG[i]; return (d.raid?S.lvl>=CAP&&raidOpen():S.lvl>=d.lvl)&&(S.clears[d.id]||0)>0; });
 const ksScore=(k,rem)=>Math.round(k*10+(rem>=0?5+Math.min(5,rem*12.5):-5));
 /* keys above +15 from before the cap count as +15 */
@@ -4333,7 +4337,7 @@ function ksEnsure(){ if(!S||!entered) return; ksVault(); if(S.ks&&S.ks.k>KS_MAX)
 function startKey(){
  if(!S.ks||S.mode!=='zone'||S.dead) return false; if(wbIn()){ toast('Finish the world boss first',true); return false; }
  const i=S.ks.d, d=DUNG[i], K=S.ks.k, L=Math.max(S.lvl,d.lvl), af=ksAffixes(K);
- const dps=ksRef(L)*KS_C*(d.raid?.8:ksLim(i)/182), km=Math.pow(KS_HP,K-1), dm=Math.pow(KS_DM,K-1);
+ const adj=ksClassAdj(L,S.cls), dps=ksRef(L)*KS_C*(d.raid?.8:ksLim(i)/182)*adj.hp, km=Math.pow(KS_HP,K-1), dm=Math.pow(KS_DM,K-1)*adj.dm;
  const mk=(name,secs,boss)=>{ const m=mkMob(name,L,{dmg:boss?1.3:1,boss}); const tg=TOUGH[m.kind]||1; let hp=dps*secs*Math.sqrt(tg)*km, dmg=m.dmg*dm*.8;
   if(boss&&af.includes('tyr')){ hp*=1.35; dmg*=1.15; } if(!boss&&af.includes('fort')){ hp*=1.25; dmg*=1.15; } m.max=m.hp=Math.round(hp); m.dmg=dmg; m.el=d.el; return m; };
  const mobs=[]; if(d.raid){ const W=DRGW[d.id]||['Whelp','Drakonid']; d.enc.forEach((e,k)=>{ if(Array.isArray(e)) mobs.push(mk(W[k%W.length],12,false),mk(W[(k+1)%W.length],12,false)); else mobs.push(mk(k===d.enc.length-1&&DRG[d.id]?DRG[d.id][0]:e,k===d.enc.length-1?55:38,true)); }); }
@@ -4350,7 +4354,7 @@ function ksTick(dt,st){
  if(S.hp>0) S.hp=Math.min(st.hp,S.hp+st.hp*.02*dt*(r.af.includes('caut')?.6:1)); /* companion healer */
  const dr=x=>{ const v=Math.max(1,Math.round(x*(T.bt.def>0?1-T.buff.def:1))); S.hp-=v; float('-'+fmt(v),'hurt','p'); return v; };
  const m=T.target;
- if(m&&m.hp>0&&m.ashMax){ if(m.ash<=0){ m.ashT=(m.ashT||0)+dt; } else m.ashT=(m.ashT||0)+dt; if(m.ash>0&&m.ashT>=6){ m.ashT=0; } if(m.ash<=0&&m.ashT>=6){ m.ash=m.ashMax; m.ashT=0; float('Shell returns','hurt','t'); } }
+ ksShellTick(m,dt);
  if(r.af.includes('corr')&&T.corr>0){ S.hp-=st.hp*.0025*T.corr*dt; }
  if(r.af.includes('rime')&&!S.dead){ T.rime=(T.rime||0)+dt; if(T.rime>=20){ T.rime=0; const v=Math.round(absorb(st.hp*.1*(T.bt.def>0?1-T.buff.def:1))); if(v>0){ S.hp-=v; float('Rime Tide -'+fmt(v),'hurt','p'); } } }
  if(S.hp<=0) die();
@@ -6091,7 +6095,7 @@ function tick(){
  { const ze=zoneEl(), hz=hzf();
   if(T.target&&T.target.hp>0&&!S.dead){
    if(ze==='fire'){ S.hp-=st.hp*.0045*hz*dt; T.burn=(T.burn||0)+dt; if(T.burn>=2){ T.burn=0; float('-'+fmt(st.hp*.012*hz),'hurt','p'); } if(S.hp<=0) die(); }
-   if(ze==='nature'){ const regen=S.mode==='zone'&&T.target.elite&&!S.legacy&&S.zone===0?.006:.015; T.target.hp=Math.min(T.target.max,T.target.hp+T.target.max*regen*hz*dt*(T.target.gate?0:1)); }
+   if(ze==='nature'){ const regen=run&&run.key?.006:S.mode==='zone'&&T.target.elite&&!S.legacy&&S.zone===0?.006:.015; T.target.hp=Math.min(T.target.max,T.target.hp+T.target.max*regen*hz*dt*(T.target.gate?0:1)); }
    if(W.id==='storm'&&!S.dead){ T.lt=(T.lt==null?rnd(12,25):T.lt)-dt; if(T.lt<=0){ T.lt=rnd(20,40); stageLightning();
      if(Math.random()<.75){ const d=Math.round(T.target.max*.06+st.dmg*.4); T.target.hp-=d; float(fmt(d),'dmg','t','#ff62c8'); log(`Lightning strikes ${T.target.name} for ${fmt(d)}.`,'crit'); }
      else { const d=Math.round(st.hp*.04); S.hp-=d; float('-'+fmt(d),'hurt','p'); log(`Lightning strikes you for ${d}.`,'hurt'); if(S.hp<=0) die(); } } }
