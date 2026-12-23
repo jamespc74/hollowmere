@@ -9,7 +9,7 @@ window.__lbTest={
   S=DEF();S.name='Test Hero';S.cls='warrior';S.lvl=25;S.race='human';SLOTS=[S,null,null,null];SLOT=0;entered=false;PT=null;run=null;GR=null;
   Object.assign(T,{buff:{dmg:0,crit:0},bt:{dmg:0,crit:0}});
   for(const sl of SLK) S.gear[sl]=makeItem(25,2,sl);
-  MP.uid='test';MP.db={};MP.pver={};MP.praw={};MP.lbt={};MP.lbLoaded={};SC.sig='';SC.err='';SC.t=0;SC.busy=false;MP.busy=false;MP.scoreUid='test';
+  MP.uid='test';MP.db={};MP.pver={};MP.praw={};MP.lbt={};MP.lbLoaded={};SC.sig='';SC.err='';SC.t=0;SC.nextAt=0;SC.failures=0;SC.busy=false;MP.busy=false;MP.scoreUid='test';
   return S;
  },
  buffs(){
@@ -29,11 +29,11 @@ window.__lbTest={
   LBT='fish';MP.lbt.fish={a:mk('Same Angler',1,1,{fl:50,fb:20}),b:mk('Same Angler',1,1,{fl:49,fb:90})};const f=lbHTML();
   return {sheetOrder:h.indexOf('Sheet Champion')<h.indexOf('Burst Champion'),burstOrder:d.indexOf('Burst Champion')<d.indexOf('Sheet Champion'),pending:pending.includes('Check pending')&&!pending.includes('class="me"'),keyBound:k.includes('Valid Key')&&!k.includes('Invalid Key'),fishNoMix:f.includes('Biggest 20 kg')&&!f.includes('Biggest 90 kg'),ascendedCatch:lbOk(mk('Ascended Catch',0,0,{fl:50,fb:115.3}),'fish')&&!lbOk(mk('Impossible Catch',0,0,{fl:50,fb:116.1}),'fish')};
  },
- parsers(){
+ async parsers(){
   this.fixture();const v={lt:1000,c:[{n:'Old Save',c:'warrior',l:130,dv:3,dp:80,sd:99999,kb:5}],lvh:{0:{dp:80,r:0,fl:100001,pr:4}}};const o={};lbVer('test',v,o);const old=o['test-0'];
   const l={};lbChecked('sheet','test',{lt:1000,c:v.c,lsd:100,lsdi:0},l);
-  const q=[];lbListen({collection(){return {orderBy(key){q.push(key);return {limit(){return {onSnapshot(){}}}}}}}});
-  return {ascended:old.l===130,noUncheckedSheet:old.sd===0,legacyOnly:l['test-0'].sd===100&&l['test-0'].dp===0,correctQueries:q.join(',')==='ldp,lsd,lr,lfl,lpr'};
+  const q=[],db={collection(){return {orderBy(key){q.push(key);return {limit(){return {get:async()=>({docs:[]})}}}}}}}; const prev=PAGE;PAGE='adv';entered=true;await lbLoad(db,'sheet');const idle=q.length===0;PAGE='lb';MP.lbNext={};await lbLoad(db,'sheet');await lbLoad(db,'sheet');await lbLoad(db,'dmg');await lbLoad(db,'ks');await lbLoad(db,'fish');await lbLoad(db,'prof');PAGE=prev;entered=false;
+  return {ascended:old.l===130,noUncheckedSheet:old.sd===0,legacyOnly:l['test-0'].sd===100&&l['test-0'].dp===0,correctQueries:idle&&q.join(',')==='lsd,ldp,lr,lfl,lpr'};
  },
  dps(){
   this.fixture();dpsReset();GCLK=29;DPSL.push([0,3000]);dpsBestTrack();const early=S.dpsBest||0;GCLK=30;dpsBestTrack();const best=S.dpsBest;dpsReset();S=DEF();GCLK=30;dpsBestTrack();const next=S.dpsBest||0;return {early,best,next};
@@ -42,7 +42,7 @@ window.__lbTest={
   this.fixture();const a=lbSig();SLOTS[1]=DEF();SLOTS[1].name='Second Hero';const b=lbSig();
   MP.scoreSig=b;SC.t=0;FBAUTH={currentUser:{uid:'test',getIdToken:async()=> 'fake'}};let calls=0;
   const orig=window.fetch;window.fetch=async()=>{calls++;return {ok:calls>1,status:calls===1?503:200,json:async()=>({heroes:{},rejected:[]})}};
-  try{await scReport();const first=SC.err;SC.t=0;await scReport();const second=SC.err;await scReport();return {slotChanges:a!==b,retry:calls===2&&first.includes('503')&&!second&&SC.sig===b};}
+  try{await scReport();const first=SC.err;await scReport();const cooldown=calls===1;SC.nextAt=0;await scReport();const second=SC.err;await scReport();return {slotChanges:a!==b,retry:cooldown&&calls===2&&first.includes('temporarily unavailable')&&!second&&SC.sig===b};}
   finally{window.fetch=orig;}
  }
 };
@@ -51,7 +51,7 @@ window.__lbTest={
 try{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
 await page.route('**/*',r=>r.request().url()==='http://mythoria.local/'?r.fulfill({contentType:'text/html',body:source.replace(marker,hook+'\n'+marker)}):r.abort());
 await page.goto('http://mythoria.local/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__lbTest);
-const result=await page.evaluate(async()=>({buffs:__lbTest.buffs(),boards:__lbTest.boards(),parsers:__lbTest.parsers(),dps:__lbTest.dps(),reports:await __lbTest.reports()}));
+const result=await page.evaluate(async()=>({buffs:__lbTest.buffs(),boards:__lbTest.boards(),parsers:await __lbTest.parsers(),dps:__lbTest.dps(),reports:await __lbTest.reports()}));
 console.log(JSON.stringify({result,errors},null,2));
 assert.equal(result.buffs.a,result.buffs.b,'Hero DPS not influenced by temporary buffs');
 assert.ok(result.buffs.buffed>result.buffs.normal,'Combat retains buffs');
