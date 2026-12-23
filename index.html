@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=286;
+window.MYTHORIA_BUILD=287;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -2679,6 +2679,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-realm-efficiency-287',t:Date.UTC(2026,11,23,23,40),title:'Version 287: lighter database use',body:['The leaderboard loads only the board you open and refreshes its verified results about every three minutes, rather than watching every board continuously. It shows the last verified scores if Firebase is temporarily unavailable.','Background hero roster updates and score-check requests are consolidated, and failed score requests wait before retrying to reduce database load. Your local and cloud save behavior, real-time party presence, chat, and combat are unchanged.','Leaderboard rankings are still checked by the server; current unverified scores never enter the ranked list. The free Firebase daily quota must reset before interrupted checks can recover.']},
  {id:'u2026-12-23-realm-reliability-286',t:Date.UTC(2026,11,23,23,30),title:'Version 286: steadier realm reconnects',body:['The realm indicator now tracks the actual multiplayer connection. A network interruption shows Offline or Reconnecting instead of falsely showing you online. Your local save stays intact.','Returning from another app, a Wi-Fi change or a brief outage restores presence and party/guild chat automatically; failed room joins retry. Existing party membership is retained during a disconnect.','Live group runs now have a 60-second reconnection grace period instead of 15 seconds. Your combat pauses while your own link is down or the group leader stops responding; switching back to an active group no longer abandons the run for offline farming. Solo and mercenary-only combat does not require a connection. Unsent chat drafts remain available to retry.']},
  {id:'u2026-12-23-mobile-285',t:Date.UTC(2026,11,23,22,40),title:'Version 285: smoother phone layout',body:['The Adventure battle window now adapts to your phone’s screen, keeping abilities, health and experience easier to reach.','Bag actions fit in two tidy rows, without horizontal scrolling; Hero equipment and upgrade controls use space more efficiently.','Mobile window headers stay within reach, More is easier to scroll, and chat and mail typing fields are easier to use. Desktop layout, combat balance and all saved progress are unchanged.']},
  {id:'u2026-12-23-mythic-284',t:Date.UTC(2026,11,23,21,40),title:'Version 284: fairer Mythic+ keys',body:['Arcane Shell no longer returns after being broken. An intact shield recovers a quarter of its maximum strength every six seconds, so it rewards breaking the shield instead of punishing you after success.','Whisperwood key enemies regenerate more slowly, and Mythic+ class-specific scaling is adjusted to smooth the mid-level difficulty spike and bring endgame clear times closer together.','Normal combat, dungeon and raid difficulties outside timed keys, existing loot and ratings are unchanged.']},
@@ -3559,7 +3560,7 @@ function acctFixGuild(){ try{ if(!MP.db||!MP.uid||!MP.praw) return; const raw=MP
  SLOTS.forEach((c,i)=>{ if(!c||!c.guild) return; const g=MP.guilds&&MP.guilds[c.guild]; if(!g) return; const nk=MP.uid+'-'+i, nm=String(c.name).toLowerCase(), isMine=k=>k!==nk&&raw[k]&&String(raw[k].n||'').toLowerCase()===nm;
   const patch={}; if(g.m&&isMine(g.m)) patch.m=nk; if(Array.isArray(g.o)&&g.o.some(isMine)) patch.o=[...new Set(g.o.map(k=>isMine(k)?nk:k))];
   if(Object.keys(patch).length) MP.db.collection('guilds').doc(c.guild).update(patch).catch(()=>{}); }); }catch(e){} }
-function acctRealm(){ try{ if(entered){ MP.pt=99; mpPresence(true); mpGuildRoom(); mpPartyRoom(); dirty=true; } }catch(e){} }
+function acctRealm(){ try{ if(entered){ MP.pt=999; mpPresence(true); mpGuildRoom(); mpPartyRoom(); dirty=true; } }catch(e){} }
 function acctSave(){ try{ if(ACCT) localStorage.setItem(ACCKEY,JSON.stringify(ACCT)); else localStorage.removeItem(ACCKEY); }catch(e){} }
 function acctRender(){
  const el=$('#acctBox'); if(!el) return; if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&!el.dataset.force) return;
@@ -5166,7 +5167,7 @@ function lbHTML(){
  if(!['dmg','ks','fish','prof','hrs'].includes(LBT)||(LBT==='hrs'&&!DEVOK)) LBT='dmg';
  const SH=LBT==='dmg'&&LBDM==='sheet'; const TT={hrs:['',p=>0,p=>''],dmg:SH?['Hero DPS',p=>p.sd||0,p=>'']:['Best burst DPS',p=>p.dp||0,p=>''],ks:['Mythic+ rating',p=>p.r||0,p=>p.kb?`Best +${p.kb}`:''],fish:['Fishing',p=>(p.fl||0)*1e5+(p.fb||0),p=>p.fb?`Biggest ${p.fb} kg`:''],prof:['Professions',p=>p.pr||0,p=>'']}; if(!TT[LBT]) LBT='dmg'; const T0=TT[LBT];
  const me={n:S.name,ti:titleOf()||'',sd:sheetDps(),dp:Math.round(S.dpsBest||0),c:S.cls,l:S.lvl,r:ksRating(),kb:ksBest(),tw:S.tw||0,fl:S.fishSk.l,fb:S.fishBest||0,pr:profTotal(),me:true};
- const bt=SH?'sheet':LBT, checked=!!SCU()&&!!MP.db, loaded=!!(MP.lbLoaded&&MP.lbLoaded[bt]), pool=Object.assign(Object.create(null),checked?(MP.pver||{}):(MP.praw||{}),MP.lbt[bt]||{});
+ const bt=SH?'sheet':LBT, checked=!!SCU()&&!!MP.db, loaded=!!(MP.lbLoaded&&MP.lbLoaded[bt]), pool=Object.assign(Object.create(null),MP.lbt[bt]||{}); for(const [id,v] of Object.entries(checked?(MP.pver||{}):(MP.praw||{}))){ if(!pool[id]||((v.lt||v.ls||0)>=(pool[id].lt||pool[id].ls||0))) pool[id]=v; }
  const mine=p=>String(p.n||'').toLowerCase()===String(S.name||'').toLowerCase(); const rows=lbRows(pool,bt,checked); let verified=rows.find(mine); if(verified) verified.me=true;
  if(!checked){ if(verified) rows.splice(rows.indexOf(verified),1); if(lbOk(me,bt)) rows.push(me); }
  const all=rows.filter(x=>T0[1](x)>0).sort((a,b)=>T0[1](b)-T0[1](a)||String(a.n).localeCompare(String(b.n))), lst=all.slice(0,25), myRank=all.findIndex(x=>x.me)+1, pending=checked&&(verified?T0[1](verified)!==T0[1](me):T0[1](me)>0), exactRank=!!MP.lbRecentComplete||loaded&&myRank>0&&myRank<=25;
@@ -5174,8 +5175,8 @@ function lbHTML(){
  const tabsH=`<div class="tabs" role="tablist">${[['dmg','Damage'],['ks','Mythic+'],['fish','Fishing'],['prof','Professions']].concat(DEVOK?[['hrs','Hours (dev)']]:[]).map(([k,l])=>`<button class="tab" role="tab" aria-selected="${LBT===k}" data-act="lbt" data-arg="${k}" type="button">${l}</button>`).join('')}</div>`;
  if(LBT==='hrs') return `<section class="panel">${tabsH}${hrsHTML()}</section>`;
  return `<section class="panel">${tabsH}${LBT==='dmg'?`<div class="lbtg" role="group" aria-label="DPS board"><button type="button" data-act="lbdm" data-arg="sheet" aria-pressed="${SH}" class="${SH?'on':''}">Hero DPS</button><button type="button" data-act="lbdm" data-arg="best" aria-pressed="${!SH}" class="${SH?'':'on'}">Best burst</button></div>`:''}
- <div class="khd"><div><h3 style="margin:0">${T0[0]}</h3><small>${loaded?'<b class="lblive">&#9679; Live</b> ':MP.db?'Loading rankings… ':''}Top 25 heroes on the realm.${LBT==='dmg'?(SH?' Unbuffed DPS from gear and permanent stats, without temporary bonuses.':' Best 30 seconds of real damage ever, including group and party boosts.'):''} ${SCU()?'Displayed realm scores passed the server’s plausibility checks.':'Impossible scores are left off.'}${SCU()&&SC.old?' <b style="color:var(--hurt)">The score checker is running old code, so only one hero per account can show. Paste the newest checker code into Cloudflare.</b>':''}${SCU()&&SC.err?` <b style="color:var(--hurt)">${esc(SC.err)}. Showing last checked scores.</b>`:''}${SCU()&&SC.rej?` <b style="color:var(--hurt)">Failed the check: ${(SC.rejL||[]).map(x=>esc(String(x.name||'Hero'))+' ('+({ldp:'Best burst',lsd:'Hero DPS',lr:'Mythic+',lfl:'Fishing',lpr:'Professions'}[x.board]||'level')+(x.v!=null&&x.max!=null?' '+fmt(+x.v||0)+' over the '+fmt(+x.max||0)+' limit':'')+')').join(', ')}.</b>`:''}</small></div><div class="krt"><small>You${myRank?' &middot; '+(exactRank?'#':'Loaded #')+myRank:''}${pending?' · Check pending':''}</small><b class="num">${val(checked&&verified?verified:me)}</b>${pending&&verified?`<small>Current: ${val(me)}</small>`:''}</div></div>
- ${lst.length?`<ol class="klb">${lst.map((x,i)=>`<li class="${x.me?'me':''}"><span class="kp">${i+1}</span><span class="kn"><b class="plink" data-pname="${esc(x.n)}">${esc(x.n)}</b> <small>Lv ${x.l} ${(CLS[x.c]||CLS.warrior).n}${x.ti?` &middot; ${esc(x.ti)}`:''}</small></span><span class="num">${T0[2](x)}</span><b class="num">${val(x)}</b></li>`).join('')}</ol>${myRank>25?`<p class="kmut" style="margin-top:8px">${exactRank?'You are <b>#'+myRank+'</b> of '+all.length+'.':'Your loaded rank is <b>#'+myRank+'</b>; older records not loaded may rank higher.'}</p>`:''}`:'<p class="kmut">No entries yet. Be the first.</p>'}${MP.db?'':'<p class="kmut">Showing only you: sign in on the shared link to see the whole realm.</p>'}</section>`;
+ <div class="khd"><div><h3 style="margin:0">${T0[0]}</h3><small>${loaded?`<b class="lblive">&#9679; Verified snapshot</b> ${MP.lbTimes[bt]?'· '+agoTxt(MP.lbTimes[bt])+' ':''}`:MP.db?(MP.lbErr[bt]?'Rankings unavailable. ':'Loading rankings… '):''}Top 25 heroes on the realm. Scores refresh periodically, not every combat tick.${LBT==='dmg'?(SH?' Unbuffed DPS from gear and permanent stats, without temporary bonuses.':' Best 30 seconds of real damage ever, including group and party boosts.'):''} ${SCU()?'Displayed realm scores passed the server’s plausibility checks.':'Impossible scores are left off.'}${SCU()&&SC.old?' <b style="color:var(--hurt)">The score checker is running old code, so only one hero per account can show. Paste the newest checker code into Cloudflare.</b>':''}${MP.lbErr[bt]?` <b style="color:var(--hurt)">${esc(MP.lbErr[bt])} Showing last checked scores.</b>`:''}${SCU()&&SC.err?` <b style="color:var(--hurt)">${esc(SC.err)}. Showing last checked scores.</b>`:''}${SCU()&&SC.rej?` <b style="color:var(--hurt)">Failed the check: ${(SC.rejL||[]).map(x=>esc(String(x.name||'Hero'))+' ('+({ldp:'Best burst',lsd:'Hero DPS',lr:'Mythic+',lfl:'Fishing',lpr:'Professions'}[x.board]||'level')+(x.v!=null&&x.max!=null?' '+fmt(+x.v||0)+' over the '+fmt(+x.max||0)+' limit':'')+')').join(', ')}.</b>`:''}</small></div><div class="krt"><small>You${myRank?' &middot; '+(exactRank?'#':'Loaded #')+myRank:''}${pending?' · Check pending':''}</small><b class="num">${checked&&!verified?'Pending':val(checked&&verified?verified:me)}</b>${pending&&verified?`<small>Current: ${val(me)}</small>`:''}</div></div>
+ ${lst.length?`<ol class="klb">${lst.map((x,i)=>`<li class="${x.me?'me':''}"><span class="kp">${i+1}</span><span class="kn"><b class="plink" data-pname="${esc(x.n)}">${esc(x.n)}</b> <small>Lv ${x.l} ${(CLS[x.c]||CLS.warrior).n}${x.ti?` &middot; ${esc(x.ti)}`:''}</small></span><span class="num">${T0[2](x)}</span><b class="num">${val(x)}</b></li>`).join('')}</ol>${myRank>25?`<p class="kmut" style="margin-top:8px">${exactRank?'You are <b>#'+myRank+'</b> of '+all.length+'.':'Your loaded rank is <b>#'+myRank+'</b>; older records not loaded may rank higher.'}</p>`:''}`:`<p class="kmut">${MP.db&&(!loaded||MP.lbErr[bt])?'No verified ranking snapshot available yet.':'No entries yet. Be the first.'}</p>`}${MP.db?'':'<p class="kmut">Showing only you: sign in on the shared link to see the whole realm.</p>'}</section>`;
 }
 
 /* timed Mythic+ key needed to queue a raid group: none for Normal, +5 Heroic, +8 Mythic (Mythic also needs level 100) */
@@ -6580,7 +6581,7 @@ function onlineLabel(){ if(!mpReady()) return mpConnectionLabel(); const n=MP.pe
 function mpConnectionLabel(){ if(!fbCfg()||inClaude()) return 'Solo'; if(navigator.onLine===false) return 'Offline'; return MP.retryCount||MP.wasOnline||MP.room?'Reconnecting…':'Connecting…'; }
 function mpRefreshStatus(){ const el=$('#lgSelect .lgon'); if(el) el.innerHTML=(mpReady()?'<i></i>Online &middot; ':'')+esc(onlineLabel()); const b=$('#online'); if(b) b.textContent=onlineCount(); for(const id of ['#onDot','#onBtn']){ const e=$(id); if(e) e.classList.toggle('on',mpReady()); } }
 function mpTransportState(ready){
- if(MP.connected===ready) return; MP.connected=ready; MP.lastP=''; MP.lastPt=0; MP.pt=99; MP.ver++; dirty=true; dkSig='';
+ if(MP.connected===ready) return; MP.connected=ready; MP.lastP=''; MP.lastPt=0; if(ready&&Date.now()-(MP.playerWriteAt||0)>=60000) MP.pt=999; MP.ver++; dirty=true; dkSig='';
  if(!ready){ MP.peers=[]; MP.onl=new Set(); }
  else { const re=MP.wasOnline; MP.wasOnline=true; if(entered){ mpPresence(true); mpGuildRoom(); mpPartyRoom(); if(re) chat('sy','','Reconnected to the shared realm.'); } }
  mpRefreshStatus(); try{ if($('#acctBox')) acctRender(); }catch(e){}
@@ -6720,7 +6721,7 @@ function mpStart(force=false){
   if(MP.room){ mpRoom(); if(hosted&&typeof r.onConnection==='function') r.onConnection(mpTransportState); }
   if(MP.db&&MP.uid) mpDb();
   MP.retryCount=0; MP.retryAt=0; MP.fbErr=''; dirty=true; mpPresence();
-  if(hosted&&recovering){ try{ cloudPull(); if(ACCT&&MP.db) acctPull(); if(entered&&mpReady()){ MP.pt=99; mpGuildRoom(); mpPartyRoom(); chat('sy','','Reconnected to the shared realm.'); } }catch(e){} }
+  if(hosted&&recovering){ try{ cloudPull(); if(ACCT&&MP.db) acctPull(); if(entered&&mpReady()){ MP.pt=999; mpGuildRoom(); mpPartyRoom(); chat('sy','','Reconnected to the shared realm.'); } }catch(e){} }
   if(MP.room){ try{ refreshSelect(); acctRender(); }catch(e){} }
   mpRefreshStatus();
  })().catch(e=>{
@@ -6768,13 +6769,17 @@ function plParse(id,v,o){ const arr=Array.isArray(v.c)?v.c:[]; for(let i=0;i<NSL
  /* an old copy of the same hero (e.g. from before a retired class was changed) must never stand in for the real one */
  const ks=[]; for(let i=0;i<NSLOT;i++) if(o[id+'-'+i]) ks.push(id+'-'+i); for(const a of ks) for(const b of ks){ if(a===b||!o[a]||!o[b]) continue; if(o[a].n.toLowerCase()!==o[b].n.toLowerCase()) continue; const ra=RETIRED.includes(o[a].c), rb=RETIRED.includes(o[b].c); const dropA=ra&&!rb?true:rb&&!ra?false:(o[a].ls||0)<(o[b].ls||0); delete o[dropA?a:b]; } }
 /* live leaderboards: every account stores its best score per board as a top-level field, and each board listens to the top 30 by that field, so scores show for every player (not only recently active ones) the moment they change */
-const LBF={dmg:'ldp',sheet:'lsd',ks:'lr',fish:'lfl',prof:'lpr'}; MP.lbt={}; MP.lbLoaded={}; MP.lbAt=0;
+const LBF={dmg:'ldp',sheet:'lsd',ks:'lr',fish:'lfl',prof:'lpr'}; MP.lbt={}; MP.lbLoaded={}; MP.lbTimes={}; MP.lbNext={}; MP.lbPending={}; MP.lbErr={}; MP.lbAt=0;
+const LB_REFRESH=180000, SCORE_REFRESH=300000, PLAYER_SYNC=300, LB_CACHE_KEY='mythoria.lb.checked.v1';
 /* score checker: when an address is set, only the checker writes the leaderboard fields, and boards show only checked scores */
 const SCU=()=>{ const u=window.MYTHORIA_SCORES; return typeof u==='string'&&/^https:\/\/[^\s]+$/.test(u)?u.replace(/\/+$/,''):''; };
-let FBAUTH=null; const SC={sig:'',t:0,busy:false,err:''};
-async function scReport(){ const u=SCU(), uid=MP.uid, sig=MP.scoreSig; if(!u||!sig||MP.scoreUid!==uid||!FBAUTH||!FBAUTH.currentUser||FBAUTH.currentUser.uid!==uid||MP.busy||SC.busy||sig===SC.sig||Date.now()-SC.t<20000) return; SC.busy=true; SC.t=Date.now();
- try{ const tok=await FBAUTH.currentUser.getIdToken(); const r=await fetch(u+'/score',{method:'POST',headers:{Authorization:'Bearer '+tok}}); const j=await r.json().catch(()=>({}));
-  if(r.ok&&MP.uid===uid){ SC.sig=sig; SC.err=''; SC.rej=Array.isArray(j.rejected)?j.rejected.length:0; SC.old=!j.heroes; SC.rejL=Array.isArray(j.rejected)?j.rejected.slice(0,12):[]; } else if(r.status!==429) SC.err='Score check unavailable ('+r.status+')'; }catch(e){ SC.err='Score check unavailable'; } finally{ SC.busy=false; } }
+let FBAUTH=null; const SC={sig:'',t:0,nextAt:0,failures:0,busy:false,err:''};
+async function scReport(){ const u=SCU(), uid=MP.uid, sig=MP.scoreSig; if(!u||!sig||MP.scoreUid!==uid||!FBAUTH||!FBAUTH.currentUser||FBAUTH.currentUser.uid!==uid||MP.busy||SC.busy||sig===SC.sig||Date.now()<SC.nextAt||navigator.onLine===false||document.hidden) return; SC.busy=true; SC.t=Date.now();
+ const fail=msg=>{ SC.err=msg; SC.failures=Math.min(4,(SC.failures||0)+1); SC.nextAt=Date.now()+Math.min(1800000,SCORE_REFRESH*Math.pow(2,SC.failures-1)); };
+ let timer=null;
+ try{ const tok=await FBAUTH.currentUser.getIdToken(); const controller=new AbortController(); timer=setTimeout(()=>controller.abort(),20000); const r=await fetch(u+'/score',{method:'POST',headers:{Authorization:'Bearer '+tok},signal:controller.signal}); const j=await r.json().catch(()=>({}));
+  if(r.ok&&MP.uid===uid&&j.skipped){ SC.err=''; SC.nextAt=Date.now()+SCORE_REFRESH; } else if(r.ok&&MP.uid===uid){ SC.sig=sig; SC.err=''; SC.failures=0; SC.nextAt=Date.now()+SCORE_REFRESH; SC.rej=Array.isArray(j.rejected)?j.rejected.length:0; SC.old=!j.heroes; SC.rejL=Array.isArray(j.rejected)?j.rejected.slice(0,12):[]; } else if(r.status===429||r.status===502||r.status===503) fail('Database temporarily unavailable; checks will retry'); else fail('Score check unavailable ('+r.status+')');
+ }catch(e){ fail('Score check unavailable; retrying later'); } finally{ clearTimeout(timer); SC.busy=false; if(PAGE==='lb') dirty=true; } }
 /* checked boards: each account shows one hero per board, with the score the checker wrote */
 /* every hero the checker passed (lvh: slot -> {dp,r,fl,pr}) */
 function lbVer(id,v,o){ if(!(pnum(v.lt,0,1e13)>0)||!v.lvh||typeof v.lvh!=='object') return false; const tmp=Object.create(null); plParse(id,v,tmp);
@@ -6784,20 +6789,38 @@ function lbChecked(t,id,v,o){ if(!(pnum(v.lt,0,1e13)>0)) return; const key=LBF[t
  const kb=e.kb; e.lt=pnum(v.lt,0,1e13); e.dp=e.sd=e.r=e.kb=e.pr=e.fl=e.fb=0;
  if(t==='dmg') e.dp=Math.round(val); else if(t==='sheet') e.sd=Math.round(val); else if(t==='ks'){ e.r=Math.round(val); e.kb=kb||0; } else if(t==='prof') e.pr=Math.round(val); else { e.fl=Math.floor(val/1e5); e.fb=+(val-e.fl*1e5).toFixed(1); }
  if(val>0) o[id+'-'+i]=e; }
-function lbListen(db){ for(const t in LBF){ try{ db.collection('players').orderBy(LBF[t],'desc').limit(30).onSnapshot(sn=>{ const o=Object.create(null); sn.docs.forEach(d=>{ const v=d.data()||{}; if(!SCU()) plParse(d.id,v,o); else if(!lbVer(d.id,v,o)) lbChecked(t,d.id,v,o); }); MP.lbt[t]=o; MP.lbLoaded[t]=true; MP.lbAt=Date.now(); MP.ver++; if(PAGE==='lb') dirty=true; },()=>{}); }catch(e){} } }
+function lbWhich(){ return LBT==='dmg'&&LBDM==='sheet'?'sheet':LBT; }
+function lbRemember(t,o,at){ if(!SCU()) return; try{ const cache=JSON.parse(localStorage.getItem(LB_CACHE_KEY)||'{}'), rows={}; for(const [id,x] of Object.entries(o)){ rows[id]={n:x.n,c:x.c,l:x.l,ti:x.ti,sd:x.sd,dp:x.dp,r:x.r,kb:x.kb,fl:x.fl,fb:x.fb,pr:x.pr,lt:x.lt,ls:x.ls}; } cache[t]={at,rows}; localStorage.setItem(LB_CACHE_KEY,JSON.stringify(cache)); }catch(e){} }
+function lbRestore(t){ if(!SCU()||MP.lbLoaded[t]) return; try{ const entry=JSON.parse(localStorage.getItem(LB_CACHE_KEY)||'{}')[t]; if(entry&&entry.rows&&typeof entry.rows==='object'&&Date.now()-entry.at<24*3600000){ MP.lbt[t]=entry.rows; MP.lbLoaded[t]=true; MP.lbTimes[t]=entry.at; } }catch(e){} }
+// A single checked ranking query on demand, never five long-lived listeners per player.
+async function lbLoad(db,t=lbWhich()){
+ if(!db||!LBF[t]||PAGE!=='lb'||!entered||document.hidden) return;
+ lbRestore(t); const now=Date.now(); if(MP.lbPending[t]||now<(MP.lbNext[t]||0)) return; if(navigator.onLine===false) return;
+ MP.lbPending[t]=true; MP.lbNext[t]=now+LB_REFRESH;
+ try{ const sn=await db.collection('players').orderBy(LBF[t],'desc').limit(30).get({source:'server'}); const o=Object.create(null); sn.docs.forEach(d=>{ const v=d.data()||{}; if(!SCU()) plParse(d.id,v,o); else if(!lbVer(d.id,v,o)) lbChecked(t,d.id,v,o); }); MP.lbt[t]=o; MP.lbLoaded[t]=true; MP.lbTimes[t]=MP.lbAt=Date.now(); MP.lbNext[t]=Date.now()+LB_REFRESH; MP.lbErr[t]=''; MP.ver++; lbRemember(t,o,MP.lbAt); }
+ catch(e){ MP.lbErr[t]='Rankings temporarily unavailable; retrying later.'; MP.lbNext[t]=Date.now()+SCORE_REFRESH; }
+ finally{ MP.lbPending[t]=false; if(PAGE==='lb') dirty=true; }
+}
 const lbSig=()=>S?JSON.stringify([MP.uid,...Array.from({length:NSLOT},(_,i)=>{ const c=i===SLOT?S:SLOTS[i]; return c?[c.name,c.born||0,c.lvl,Math.round(c.dpsBest||0),Math.round(c.sdps||0),ksRating(c),ksBest(c),(c.fishSk&&c.fishSk.l)||1,c.fishBest||0,profTotal(c)]:null; })]):'';
+function mpListenShared(db,key,query,handle){
+ let failures=0;
+ const start=()=>{ if(MP.db!==db) return; let ended=false, served=false;
+  const error=()=>{ if(ended) return; ended=true; MP.dberr=true; failures=Math.min(4,failures+1); setTimeout(start,Math.min(1800000,300000*Math.pow(2,failures-1))); };
+  try{ query().onSnapshot({includeMetadataChanges:true},sn=>{ if(ended||MP.db!==db) return; if(sn.metadata&&(sn.metadata.fromCache||sn.metadata.hasPendingWrites)) return; if(served&&typeof sn.docChanges==='function'&&!sn.docChanges().length) return; served=true; failures=0; handle(sn); },error); }catch(e){ error(); }
+ }; start();
+}
 function mpDb(){
- const db=MP.db; lbListen(db); devCheck().then(v=>{ DEVOK=v; dirty=true; }); entPull(); dgListen(db);
- try{ db.collection('players').orderBy('t','desc').limit(400).onSnapshot(sn=>{
+ const db=MP.db; devCheck().then(v=>{ DEVOK=v; dirty=true; }); entPull(); dgListen(db);
+ mpListenShared(db,'players',()=>db.collection('players').orderBy('t','desc').limit(400),sn=>{
   const o=Object.create(null);
   sn.docs.forEach(d=>plParse(d.id,d.data()||{},o)); try{ pcFeedPl(sn.docs.map(d=>[d.id,d.data()||{}])); }catch(e){} const pv=Object.create(null); if(SCU()) sn.docs.forEach(d=>lbVer(d.id,d.data()||{},pv)); MP.pver=pv;
-  MP.praw=o; MP.players=plDedupe(o); MP.pready=true; MP.lbRecentComplete=sn.docs.length<400; MP.ver++; dirty=true; gCheck(); },()=>{ MP.dberr=true; }); }catch(e){}
- try{ db.collection('guilds').limit(1500).onSnapshot(sn=>{
+  MP.praw=o; MP.players=plDedupe(o); MP.pready=true; MP.lbRecentComplete=sn.docs.length<400; MP.ver++; dirty=true; gCheck(); });
+ mpListenShared(db,'guilds',()=>db.collection('guilds').limit(1500),sn=>{
   const o=Object.create(null), rxd=[], wkd=[], mld=[], pvd=[], pvr=[], evd=[], bzd=[], pcd=[];
   sn.docs.forEach(d=>{ const v=d.data()||{}; if(d.id==='_wb'){ wbDocIn(v); WBDOCR=true; return; } if(d.id.startsWith('_x')){ rxd.push(rxParse(d.id,v)); return; } if(d.id.startsWith('_bz')||d.id.startsWith('_bo')){ bzd.push([d.id,v]); return; } if(d.id.startsWith('_qc')){ pcd.push([d.id,v]); return; } if(d.id.startsWith('_p')){ pvd.push(pvParse(d.id,v)); return; } if(d.id.startsWith('_h')){ try{ if(MP.uid&&d.id==='_h'+myKey()) HREW=pnum(v.n,0,1e7)|0; }catch(e){} return; } if(d.id.startsWith('_e')){ try{ evd.push(hcParse(d.id,v)); }catch(e){} return; } if(d.id.startsWith('_r')){ pvr.push({id:d.id,to:pstr(v.to,64),fn:pstr(v.fn,14)||'A hero',fc:PVPST[v.fc]?v.fc:'warrior',w:v.w?1:0,d:clamp(pnum(v.d,-40,40)|0,-40,40),t:pnum(v.t,0,1e13)}); return; } if(d.id.startsWith('_m')){ if(MP.uid&&v.to===myKey()) mld.push(mailParse(d.id,v)); return; } if(d.id.startsWith('_k')){ wkd.push({n:pstr(v.n,14)||'Hero',w:pnum(v.w,0,1e6)|0,d:pnum(v.d,0,20000)}); return; } if(!/^[a-z0-9]{6,12}$/.test(d.id)) return; const h=hashStr(d.id), sa=a=>Array.isArray(a)?a.filter(x=>typeof x==='string').map(x=>x.slice(0,80)):[]; o[d.id]={tg:typeof v.tg==='string'&&/^[A-Z]{3}$/.test(v.tg)?v.tg:'',n:pstr(v.n,22)||'Guild',m:pstr(v.m,80),d:pstr(v.d,90),o:sa(v.o).slice(0,10),k:sa(v.k).slice(-60),q:typeof v.q==='number'?clamp(v.q|0,1,100):1,e:typeof v.e==='number'?clamp(v.e|0,0,7):h%8,s:typeof v.s==='number'?clamp(v.s|0,0,5):(h>>>3)%6,rf:typeof v.rf==='string'&&GRES[v.rf]?v.rf:'might'}; });
   MP.guilds=o; MP.gready=true; MP.ver++; dirty=true; try{ bzFeed(bzd); }catch(e){} try{ HCEV=evd; pvFeed(pvd,pvr); const pv=MAIL.length; MAILG=mld; mailMerge(pv); }catch(e){}
   if(S&&S.guild&&!o[S.guild]&&MP.pready){ log('Your guild no longer exists.','sys'); gReset(); }
-  else if(S&&S.guild&&o[S.guild]&&o[S.guild].k.includes(cid())){ log(`You were removed from <b>${esc(o[S.guild].n)}</b>.`,'sys'); toast('You were removed from your guild',true); gReset(); } },()=>{ MP.dberr=true; }); }catch(e){}
+  else if(S&&S.guild&&o[S.guild]&&o[S.guild].k.includes(cid())){ log(`You were removed from <b>${esc(o[S.guild].n)}</b>.`,'sys'); toast('You were removed from your guild',true); gReset(); } });
 }
 function mpEmit(topic,data){ if(mpReady()) MP.room.emit(topic,data).catch(()=>{}); }
 function myAct(){ try{ if(S.dead) return 'dead'; if(PVLV) return 'pv'; if(GR) return 'g:'+String(gParse(GR.k).d.n).slice(0,22); if(WB.joined&&WB.on) return 'w:'+String(WB.name).slice(0,22); if(S.mode==='dungeon'&&run&&DUNG[run.d]){ const D=DUNG[run.d]; return (run.key?'k'+(run.key|0)+':':D.raid?'r:':'d:')+String(D.n).slice(0,22); } if(GQ2) return 'q:'+String(gParse(GQ2.k).d.n).slice(0,22); return 'z:'+(S.zone|0); }catch(e){ return ''; } }
@@ -6823,21 +6846,23 @@ function mpSay(ch,text,id){
 
  r.emit('chat',Object.assign(ch==='tr'?{n:S.name,t:text,k:'tr',id:id||''}:{n:S.name,t:text,id:id||''},S.guild&&S.gname?{g:myGTag()}:{},myBd()?{b:myBd()}:{})).catch(e=>{ if(!MP.warned){ MP.warned=true; chat('sy','','Your message could not be sent. Your access to this page may be view-only. Ask the owner for Contributor access.'); } });
 }
-function mpMark(now){ if(now) MP.pt=99; }
+function mpMark(now){ if(now) MP.pt=999; }
 function mpLeave(){ PT=null; PINV=null; GQ2=null; if(GR) grpLeave(); if(MP.pr){ try{ MP.pr.leave(); }catch(e){} MP.pr=null; } MP.prId=''; MP.prPending=null; if(MP.room) MP.room.presence({u:null,n:null,l:null,c:null,f:null,g:null,pt:null,pj:null,hp:null,wb:null,gq:null}).catch(()=>{}); MP.lastP=''; if(MP.gr){ try{ MP.gr.leave(); }catch(e){} MP.gr=null; } MP.grId=''; MP.grPending=null; }
 function mpEnter(){
- mpStart().then(()=>{ if(!entered) return; MP.pt=99; dkSwitch(DK); mpPresence(true); mpGuildRoom();
+ mpStart().then(()=>{ if(!entered) return; MP.pt=999; dkSwitch(DK); mpPresence(true); mpGuildRoom();
   chat('sy','',mpReady()?'You are connected to the realm. Only real players speak here. Type /who to see who is online.':'Chat and guilds are offline in this view. Open the shared link while signed in to play with others.'); });
 }
+function mpRosterDue(){ return !!(MP.db&&MP.uid&&!KICKED&&Date.now()>=(MP.writeNextAt||0)&&(MP.pt>=(MP.fb?PLAYER_SYNC:20)||(!MP.fb&&MP.pt>=5&&lbSig()!==MP.lbs))&&!MP.busy); }
+function mpRosterBackoff(){ MP.writeFails=Math.min(4,(MP.writeFails||0)+1); MP.writeNextAt=Date.now()+Math.min(1800000,300000*Math.pow(2,MP.writeFails-1)); }
 function mpTick(dt){
  if(!S||!entered) return;
  MP.pt+=dt; cloudT+=dt; if(cloudT>=30){ cloudT=0; cloudPush(); acctPush(); }
- if(MP.db&&MP.uid&&!KICKED&&(MP.pt>=(MP.fb?60:20)||(MP.pt>=5&&lbSig()!==MP.lbs))&&!MP.busy){
+ if(mpRosterDue()){
    S.sdps=sheetDps();
   const sm=i=>{ const c=i===SLOT?S:SLOTS[i]; if(i!==SLOT&&c&&S&&String(c.name||'').toLowerCase()===String(S.name||'').toLowerCase()) return null; return c?{sp:specOf(c),n:c.name,l:c.lvl,c:c.cls,f:c.fac,lk:c.lk,gr:MP.fb?JSON.stringify(gearPack(c)):gearPack(c),g:c.guild||'',gp:Math.round(c.gp||0),gk:c.gk||0,r:ksRating(c),kb:ksBest(c),tw:c.tw||0,fl:(c.fishSk&&c.fishSk.l)||1,fb:c.fishBest||0,pr:profTotal(c),dp:Math.round(c.dpsBest||0),sd:Math.round(i===SLOT?sheetDps():(c.sdps||0)),dv:3,ti:titleOf(c)||'',ls:i===SLOT&&entered?Date.now():(c.last||0),mo:Math.round((c.onS||0)/60),mf:Math.round((c.offC||0)/60),mw:Math.round((c.offW||0)/60),cr:c.born||0,rs:GRK.map(k=>Math.round((c.gres&&c.gres[k])||0)),bd:(c.gb&&c.gb.dmg)||0,bk:(c.gb&&c.gb.d)||'',ci:c.gci||''}:null; }; const d={c:Array.from({length:NSLOT},(_,i)=>sm(i))}; if(DEVOK&&DGMINE){ d.dg=DGMINE; d.dgk=1; } if(S&&S.qc&&PT&&S.qc.p===PT.id) d.qc=S.qc; const k=JSON.stringify(d);
   if(!SCU()) for(const [f,key] of [['dp','ldp'],['sd','lsd'],['r','lr'],['fl','lfl'],['pr','lpr']]){ let bi=0, bv=0; d.c.forEach((c,i)=>{ if(!c) return; const v=f==='fl'?(c.fl||0)*1e5+(c.fb||0):(c[f]||0); if(v>bv){ bv=v; bi=i; } }); d[key]=bv; d[key+'i']=bi; }
-  if(k!==MP.lastD||MP.pt>300){ MP.pt=0; MP.lastD=k; MP.lbs=lbSig(); const sig=MP.lbs, uid=MP.uid; MP.busy=true; d.t=Date.now();
-   (r=>SCU()?r.set(d,{merge:true}):r.set(d))(MP.db.collection('players').doc(MP.uid)).then(()=>{ MP.busy=false; MP.werr=''; if(SCU()&&MP.uid===uid){ MP.scoreSig=sig; MP.scoreUid=uid; scReport(); } },e=>{ MP.busy=false; MP.lastD=''; MP.lbs=''; MP.werr=(e&&e.code)||'error'; }); }
+  if(k!==MP.lastD||MP.pt>300){ MP.pt=0; MP.lastD=k; MP.lbs=lbSig(); const sig=MP.lbs, uid=MP.uid; MP.busy=true; d.t=MP.playerWriteAt=Date.now();
+   (r=>SCU()?r.set(d,{merge:true}):r.set(d))(MP.db.collection('players').doc(MP.uid)).then(()=>{ MP.busy=false; MP.werr=''; MP.writeFails=0; MP.writeNextAt=0; if(SCU()&&MP.uid===uid){ MP.scoreSig=sig; MP.scoreUid=uid; scReport(); } },e=>{ MP.busy=false; MP.lastD=''; MP.lbs=''; MP.werr=(e&&e.code)||'error'; mpRosterBackoff(); }); }
  }
  if(!KICKED&&SCU()&&MP.scoreSig!==SC.sig) scReport();
  mpPresence(); mpGuildRoom(); mpPartyRoom(); chSync(); nameEnsure();
@@ -9270,7 +9295,7 @@ function renderPage(){
  else if(PAGE==='prof'){ if(setH('#profsBody',profHTML())){ const wide=innerWidth>=1000; document.body.classList.toggle('pwide',wide); if(!wide) profPick(); } }
  else if(PAGE==='dung'){ if(setH('#dungBody',tabHTML('dungcat'))){ const sc=$('#pg-dung'); if(DGCL!==DGC){ DGCL=DGC; if(sc.scrollHeight>sc.clientHeight+1) $$('#dungBody details[open]').forEach(d=>d.open=false); } fitOpen(sc,$('#dungBody')); } }
  else if(PAGE==='mkt') setH('#mktBody',tabHTML('mkt'));
- else if(PAGE==='lb') setH('#lbBody',lbHTML());
+ else if(PAGE==='lb'){ lbLoad(MP.db); setH('#lbBody',lbHTML()); }
  else if(PAGE==='friends') setH('#frBody',friendsHTML());
  else if(PAGE==='ach') setH('#achBody',achHTML());
  else if(PAGE==='shop') setH('#shopBody',shopHTML());
@@ -10317,7 +10342,7 @@ async function doRename(){
  btn.disabled=false; if(err){ msg.textContent=err; return; }
  const old=S.name; S.gold-=c; S.rn=(S.rn|0)+1; S.name=n; SLOTS[SLOT]=S;
  if(nmKey(old)!==nmKey(n)){ nameClaim(n,SLOT); nameRelease(old,SLOT); }
- save(); try{ acctDirty=true; }catch(e){} MP.pt=99; try{ mpPresence(true); }catch(e){} dirty=true;
+ save(); try{ acctDirty=true; }catch(e){} MP.pt=999; try{ mpPresence(true); }catch(e){} dirty=true;
  $('#renModal').classList.remove('on'); log(`You are now known as <b>${esc(n)}</b>.`,'sys'); toast(c?`Renamed to ${n} for ${fmt(c)} gold`:`Renamed to ${n}`,true);
 }
 /* developer name effect: any element whose whole text is a developer's name gets the effect */
