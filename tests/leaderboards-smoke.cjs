@@ -27,7 +27,7 @@ window.__lbTest={
   delete MP.lbt.dmg['test-0'];S.dpsBest=999999;const pending=lbHTML();
   LBT='ks';MP.lbt.ks={valid:mk('Valid Key',1,1,{r:1280,kb:15}),bad:mk('Invalid Key',1,1,{r:3200,kb:15})};const k=lbHTML();
   LBT='fish';MP.lbt.fish={a:mk('Same Angler',1,1,{fl:50,fb:20}),b:mk('Same Angler',1,1,{fl:49,fb:90})};const f=lbHTML();
-  return {sheetOrder:h.indexOf('Sheet Champion')<h.indexOf('Burst Champion'),burstOrder:d.indexOf('Burst Champion')<d.indexOf('Sheet Champion'),pending:pending.includes('Check pending')&&!pending.includes('class="me"'),keyBound:k.includes('Valid Key')&&!k.includes('Invalid Key'),fishNoMix:f.includes('Biggest 20 kg')&&!f.includes('Biggest 90 kg')};
+  return {sheetOrder:h.indexOf('Sheet Champion')<h.indexOf('Burst Champion'),burstOrder:d.indexOf('Burst Champion')<d.indexOf('Sheet Champion'),pending:pending.includes('Check pending')&&!pending.includes('class="me"'),keyBound:k.includes('Valid Key')&&!k.includes('Invalid Key'),fishNoMix:f.includes('Biggest 20 kg')&&!f.includes('Biggest 90 kg'),ascendedCatch:lbOk(mk('Ascended Catch',0,0,{fl:50,fb:115.3}),'fish')&&!lbOk(mk('Impossible Catch',0,0,{fl:50,fb:116.1}),'fish')};
  },
  parsers(){
   this.fixture();const v={lt:1000,c:[{n:'Old Save',c:'warrior',l:130,dv:3,dp:80,sd:99999,kb:5}],lvh:{0:{dp:80,r:0,fl:100001,pr:4}}};const o={};lbVer('test',v,o);const old=o['test-0'];
