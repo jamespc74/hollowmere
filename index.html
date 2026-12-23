@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=285;
+window.MYTHORIA_BUILD=286;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -2679,6 +2679,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-realm-reliability-286',t:Date.UTC(2026,11,23,23,30),title:'Version 286: steadier realm reconnects',body:['The realm indicator now tracks the actual multiplayer connection. A network interruption shows Offline or Reconnecting instead of falsely showing you online. Your local save stays intact.','Returning from another app, a Wi-Fi change or a brief outage restores presence and party/guild chat automatically; failed room joins retry. Existing party membership is retained during a disconnect.','Live group runs now have a 60-second reconnection grace period instead of 15 seconds. Your combat pauses while your own link is down or the group leader stops responding; switching back to an active group no longer abandons the run for offline farming. Solo and mercenary-only combat does not require a connection. Unsent chat drafts remain available to retry.']},
  {id:'u2026-12-23-mobile-285',t:Date.UTC(2026,11,23,22,40),title:'Version 285: smoother phone layout',body:['The Adventure battle window now adapts to your phone’s screen, keeping abilities, health and experience easier to reach.','Bag actions fit in two tidy rows, without horizontal scrolling; Hero equipment and upgrade controls use space more efficiently.','Mobile window headers stay within reach, More is easier to scroll, and chat and mail typing fields are easier to use. Desktop layout, combat balance and all saved progress are unchanged.']},
  {id:'u2026-12-23-mythic-284',t:Date.UTC(2026,11,23,21,40),title:'Version 284: fairer Mythic+ keys',body:['Arcane Shell no longer returns after being broken. An intact shield recovers a quarter of its maximum strength every six seconds, so it rewards breaking the shield instead of punishing you after success.','Whisperwood key enemies regenerate more slowly, and Mythic+ class-specific scaling is adjusted to smooth the mid-level difficulty spike and bring endgame clear times closer together.','Normal combat, dungeon and raid difficulties outside timed keys, existing loot and ratings are unchanged.']},
  {id:'u2026-12-23-dungeon-loot-283',t:Date.UTC(2026,11,23,21,20),title:'Version 283: dungeon rewards and Great Vault',body:['Dungeon clears now always give a small upgrade-material reward: Normal grants 2 Upgrade Stones; Heroic grants 4 Upgrade Stones and 1 Tempering Core; Mythic grants 6 Upgrade Stones, 2 Tempering Cores and a Key Shard.','The Great Vault now awards the advertised item level, with a weekly item one level above ordinary key loot up to item level 106. Mythic raid first-clear gear matches its raid item-level cap.','Loot tables now show actual reward odds, active offerings, first-clear bonuses, and reduced rewards for a raid whose weekly loot has been claimed. No gear, keys or progression were reset.']},
@@ -3564,8 +3565,8 @@ function acctRender(){
  const el=$('#acctBox'); if(!el) return; if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&!el.dataset.force) return;
  delete el.dataset.force; const pe=$('#acUser'), pp=$('#acPw'), keepE=pe?pe.value:'', keepP=pp?pp.value:'';
  const m=acctMsg?`<p class="small ${acctMsg[0]==='!'?'bad':'ok'}" role="status">${esc(acctMsg.replace(/^!/,''))}</p>`:'';
- const retry=!MP.room&&fbCfg()&&!inClaude()?'<button class="btn sm" id="acRetry" type="button">Retry realm connection</button>':'';
- if(ACCT){ el.innerHTML=`<h3>Account</h3><p style="margin:0">Signed in as <b>${esc(ACCT.n||ACCT.e)}</b></p><p class="small" style="margin-top:4px">${MP.room?'Connected to the shared realm &middot; '+esc(onlineCount()):'Not connected to the shared realm'}</p><p class="small">${!MP.db?'Cloud is unavailable in this view, so heroes are saved on this device only.':acctOK?'Your four heroes are synced to this account.':'Syncing your heroes to this account&hellip;'}</p>${m}<div class="row"><button class="btn sm" id="acSync" type="button">Sync now</button>${retry}<button class="btn sm" id="acOut" type="button">Sign out</button></div>`; return; }
+ const retry=!mpReady()&&fbCfg()&&!inClaude()?'<button class="btn sm" id="acRetry" type="button">Retry realm connection</button>':'';
+ if(ACCT){ el.innerHTML=`<h3>Account</h3><p style="margin:0">Signed in as <b>${esc(ACCT.n||ACCT.e)}</b></p><p class="small" style="margin-top:4px">${mpReady()?'Connected to the shared realm &middot; '+esc(onlineCount()):esc(mpConnectionLabel())+' — local progress is saved'}</p><p class="small">${!MP.db?'Cloud is unavailable in this view, so heroes are saved on this device only.':acctOK?'Your four heroes are synced to this account.':'Syncing your heroes to this account&hellip;'}</p>${m}<div class="row"><button class="btn sm" id="acSync" type="button">Sync now</button>${retry}<button class="btn sm" id="acOut" type="button">Sign out</button></div>`; return; }
  el.innerHTML=`<h3>Account</h3><p class="small" style="margin-top:0">Create an account with a username and passcode to keep your heroes on any device. Sign in with the same username and passcode anywhere.</p>
  <label for="acUser">Username (3 to 16 letters, numbers or _)</label><input id="acUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. shadowblade" maxlength="120">
  <label for="acPw">Passcode (6 or more characters)</label><input id="acPw" type="password" autocomplete="current-password" maxlength="100">
@@ -3601,7 +3602,7 @@ async function acctGo(create){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('#acctBox button'); if(!b) return;
  if(b.id==='acNew') acctGo(true); else if(b.id==='acIn') acctGo(false);
- else if(b.id==='acRetry'){ mpStart(true).then(()=>{ acctRender(); mpRefreshStatus(); }); }
+ else if(b.id==='acRetry'){ mpRetry(true).then(()=>{ acctRender(); mpRefreshStatus(); }); }
  else if(b.id==='acSync'){ acctMsg=''; acctDirty=true; acctPush(true); }
  else if(b.id==='acOut'){ ACCT=null; acctOK=false; acctSave(); acctMsg='Signed out. Your heroes stay on this device.'; $('#acctBox').dataset.force='1'; acctRender(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='acUser'||e.target.id==='acPw')){ e.preventDefault(); acctGo(false); } });
@@ -5812,7 +5813,7 @@ const gKey=(i,df)=>i+':'+df;
 const gParse=k=>{ const [i,df]=String(k).split(':').map(x=>x|0); return {i,df,d:DUNG[i]}; };
 function gqList(k){
  const out=[]; if(GQ2&&GQ2.k===k&&S){ out.push({cid:cid(),n:S.name,c:S.cls,l:S.lvl,r:GQ2.r,t:GQ2.t,me:true}); out.push(...mercsOf(GQ2.h,cid(),S.lvl,GQ2.t).map(m=>Object.assign(m,{mine:1}))); }
- for(const x of MP.peers){ if(x.isMe) continue; const p=x.presence; if(!p||!p.n||!p.gq||p.gq.k!==k||!ROLES[p.gq.r]) continue; const c=peerCard(x); if(!(ROLE_CLS[c.c]||[]).includes(p.gq.r)) continue; const tq=pnum(p.gq.t,0,4e12); out.push({cid:c.cid,n:c.n,c:c.c,l:c.l,r:p.gq.r,t:tq}); out.push(...mercsOf(p.gq.h,c.cid,c.l,tq)); }
+ for(const x of MP.peers){ if(!mpReady()||x.isMe||!peerOn(x)) continue; const p=x.presence; if(!p||!p.n||!p.gq||p.gq.k!==k||!ROLES[p.gq.r]) continue; const c=peerCard(x); if(!(ROLE_CLS[c.c]||[]).includes(p.gq.r)) continue; const tq=pnum(p.gq.t,0,4e12); out.push({cid:c.cid,n:c.n,c:c.c,l:c.l,r:p.gq.r,t:tq}); out.push(...mercsOf(p.gq.h,c.cid,c.l,tq)); }
  const seen=new Set(); return out.filter(m=>{ if(seen.has(m.cid)) return false; seen.add(m.cid); return true; }).sort((a,b)=>a.t-b.t);
 }
 function gqGroup(k){
@@ -5867,7 +5868,7 @@ function grpBegin(msg){
  if(GR.isLead) grBuild();
  if(!GR.raid&&df>0&&HZ[d.id]){ GR.hz=d.id; if((wardOf()[d.id]|0)>0){ wardOf()[d.id]--; GR.ward=1; toast(`${HZ[d.id].w} used: you are protected from ${HZ[d.id].n}`); } else toast(`No ${HZ[d.id].w}: ${HZ[d.id].n} will build every pull!`,true); }
  S.mode='group'; T.target=null; T.dots=[]; T.cast=null; S.hp=stats().hp; mpPresence(true);
- if(MP.room) MP.room.join('g-'+GR.gid).then(r=>{ if(!GR||GR.over){ try{ r.leave(); }catch(e){} return; } GR.room=r; r.on('party',grpMsg); }).catch(()=>{});
+ grpRoom();
  grLog(`Your ${GR.raid?'raid':'group'} enters ${d.n} (${DIFF[df].n}).`); log(`<b>You enter ${esc(d.n)} with your ${GR.raid?'raid':'group'}.</b> ${m.map(x=>esc(x.n)+' ('+ROLES[x.r][0]+')').join(', ')}.`,'sys');
  toast(`Group found: entering ${d.n}`,true); setPage('grp'); dirty=true;
 }
@@ -5983,8 +5984,24 @@ function grAbils(dt,st,me,m){ const c=CLS[S.cls], RG={rogue:14,ranger:10,mage:10
   if(a.mult){ const cr=Math.random()<st.crit, d=st.dmg*a.mult*(a.hits||1)*.5*(cr?1.8:1)*ROLEM[me.r].dmg*prepMul()*coreDps()*talGrp(m); dpsAdd(d); me.dd=(me.dd||0)+d; if(GR.isLead) m.hp-=d; else GR.pend+=d; try{ float(fmt(d)+(cr?'!':''),cr?'crit':'dmg','t'); }catch(e){} }
   if(a.heal){ const hm=a.heal*(1+talM('heal')); if(me.r==='heal'){ let g=0; if(a.mult||a.buff2){ alive.forEach(x=>{ if(x.hp<99) g+=grHealPct(x,hm*.5); }); } else if(lo) g=grHealPct(lo,hm); me.hd=(me.hd||0)+g*st.hp; } else { const self=GR.m.find(x=>x.cid===cid()); if(self) grHealPct(self,hm*.6); } }
   break; } }
+const GROUP_GRACE=60000;
+function grpRoom(){
+ const g=GR; if(!g||g.over||g.room||g.roomPending||!mpReady()||Date.now()<(g.roomRetryAt||0)) return;
+ g.roomPending=true; const parent=MP.room; let room=null;
+ Promise.resolve().then(()=>parent.join('g-'+g.gid)).then(r=>{ room=r; if(GR!==g||g.over||parent!==MP.room){ r.leave(); return; } r.on('party',grpMsg); g.room=r; g.roomRetryAt=0; }).catch(()=>{ if(room) try{ room.leave(); }catch(e){} if(GR===g) g.roomRetryAt=Date.now()+5000; }).finally(()=>{ g.roomPending=false; });
+}
+function grpNetworkPause(dt){
+ const g=GR; if(!g||g.over) return false; const now=Date.now(), live=g.m.some(x=>x.cid!==cid()&&!x.merc&&!x.gone);
+ const wait=t=>{ if(g.netWait!==t){ g.netWait=t; dirty=true; } return !!t; };
+ if(!live&&g.isLead) return wait('');
+ grpRoom();
+ if(!mpReady()||!g.room){ if(!g.netLostAt) g.netLostAt=now; if(now-g.netLostAt>=GROUP_GRACE){ grpFinish(false,'Realm connection did not recover within 60 seconds.'); return true; } return wait('Reconnecting to the live group. Combat paused.'); }
+ if(g.netLostAt){ if(!g.isLead&&g.lastSt<=g.netLostAt) g.lastSt=now-5000; g.netLostAt=0; }
+ if(!g.isLead&&now-g.lastSt>=5000){ if(now-g.lastSt>=GROUP_GRACE){ grpFinish(false,'The group leader did not reconnect within 60 seconds.'); return true; } g.hb+=dt; if(g.hb>=1){ g.hb=0; grStatus(); } return wait('Waiting for the group leader to reconnect. Combat paused.'); }
+ return wait('');
+}
 function grpTick(dt,st){
- if(!GR||GR.over) return; const me=grMe(); if(!me) return;
+ if(!GR||GR.over||grpNetworkPause(dt)) return; const me=grMe(); if(!me) return;
  const m=grMob(); GR.tick+=dt; GR.hb+=dt;
  for(let i=0;i<4;i++) T.cd[i]=Math.max(0,T.cd[i]-dt);
  if(!GR.dead&&m&&m.hp>0){
@@ -5996,7 +6013,7 @@ function grpTick(dt,st){
    if(GR.healA>=GHEAL.allT){ GR.healA=0; let g=0; alive.forEach(x=>{ if(x.hp<99) g+=grHealPct(x,GHEAL.all*hm); }); me.hd=(me.hd||0)+g*st.hp; if(g>0) grLog('You heal the whole group.'); } }
  }
  if(GR.hb>=1){ GR.hb=0; if(!GR.isLead&&GR.pend>0){ grSend({t:'gh',d:Math.round(GR.pend)}); GR.pend=0; } grStatus();
-  if(!GR.isLead&&Date.now()-GR.lastSt>15000) grpFinish(false,'The group leader left, so the run ended.'); }
+ }
  if(!GR.isLead) return;
  /* the leader runs the encounter */
  GR.m.forEach(x=>{ if(!x.merc||x.dead||x.gone) return; x.seen=Date.now(); const mob=grMob(); if(!mob||mob.hp<=0) return;
@@ -6004,7 +6021,7 @@ function grpTick(dt,st){
   if(x.r==='heal'&&!(GR.df===NM&&mob.boss)){ const hq=(x.cp?HCP:MERCP)/MERCP, hp0=mercPh(x,st); x.hl=(x.hl||0)+dt; x.hla=(x.hla||0)+dt; const alive=GR.m.filter(y=>!y.dead&&!y.gone);
    if(x.hl>=1){ x.hl=0; const lo=alive.slice().sort((a,b)=>a.hp-b.hp)[0]; if(lo&&lo.hp<97){ x.hn=(x.hn|0)+1; x.hd=(x.hd||0)+grHealPct(lo,GHEAL.one*hq)*hp0; } }
    if(x.hla>=GHEAL.allT){ x.hla=0; let g=0; alive.forEach(y=>{ if(y.hp<99) g+=grHealPct(y,GHEAL.all*hq); }); x.hd=(x.hd||0)+g*hp0; if(g>0){ grLog(`${x.n} heals the whole group.`); grSend({t:'glog',s:`${x.n} heals the whole group.`}); } } } });
- const now=Date.now(); GR.m.forEach(x=>{ if(x.merc) return; if(x.cid!==cid()&&!x.gone&&now-x.seen>15000){ x.gone=true; x.dead=true; grLog(`${x.n} lost connection.`); } });
+ const now=Date.now(); GR.m.forEach(x=>{ if(x.merc) return; if(x.cid!==cid()&&!x.gone&&now-x.seen>GROUP_GRACE){ x.gone=true; x.dead=true; grLog(`${x.n} lost connection.`); } });
  if(m&&m.hp>0&&GR.df===NM&&m.boss) nmBossTick(m,dt,st);
  else if(m&&m.hp>0){
   /* raid bosses enrage: after 200 seconds on Normal and 100 on Heroic their hits double every 6 seconds, so a raid that cannot keep up falls within half a minute */
@@ -6040,7 +6057,7 @@ function grpHTML(){
   return `<section class="panel"><h3>Not in a group</h3><p class="kmut">Queue for a dungeon or raid from More → Dungeons. When the group is full, the leader starts the run and everyone is brought here.</p></section>`; }
  const {d,df}=gParse(GR.k), m=grMob(), done=GR.mi;
  const mobs=GR.mobs.map((x,k)=>`<span class="gpip ${k<done?'dn':k===done?'cu':''} ${x.boss?'b':''}" title="${esc(x.n)}">${x.boss?'☠':''}</span>`).join('');
- return `<section class="panel grhead"><div><b class="gname">${esc(d.n)}</b><small class="kmut">${DIFF[df].n} ${GR.raid?'raid':'dungeon'} &middot; ${GR.m.filter(x=>!x.gone).length} players</small></div>${specEyeHTML()}<div class="gpips">${mobs}</div></section>
+ return `<section class="panel grhead"><div><b class="gname">${esc(d.n)}</b><small class="kmut">${DIFF[df].n} ${GR.raid?'raid':'dungeon'} &middot; ${GR.m.filter(x=>!x.gone).length} players</small></div>${specEyeHTML()}<div class="gpips">${mobs}</div>${GR.netWait?`<p class="kmut" role="status" style="color:#f2c46a">${esc(GR.netWait)}</p>`:''}</section>
  <section class="panel grmob">${m?`<div class="row"><b>${m.boss?'☠ ':''}${esc(m.n)}${m.nm?`<span class="nmenr${m.nm.ber?' ber':''}">${m.nm.ber?'BERSERK':`${m.nmPh} &middot; enrage ${Math.floor(m.nmLeft/60)}:${String(Math.floor(m.nmLeft%60)).padStart(2,'0')}`}</span>`:''}</b><span class="num kmut">Level ${m.lvl||'?'}</span></div><div class="bar mob"><i style="width:${clamp(m.hp/m.max*100,0,100)}%"></i><span class="num">${fmt(Math.max(0,m.hp))} / ${fmt(m.max)}</span></div>`:'<p class="kmut">Waiting for the leader…</p>'}
   ${GR.hz&&HZ[GR.hz]?`<p class="hzrun${GR.ward?' ok':''}">${GR.ward?`${HZ[GR.hz].wic} ${HZ[GR.hz].w} active: you are protected from ${HZ[GR.hz].n}.`:`${HZ[GR.hz].ic} <b>${HZ[GR.hz].n} \u00D7${Math.round(hzOn()*10)/10}</b>: you deal ${Math.round((1-hzMul())*100)}% less damage and take ${Math.round((hzHurt()-1)*100)}% more. Bring a ${HZ[GR.hz].w} next time.`}</p>`:''}
   <p class="kmut" style="margin:6px 0 0">${GR.dead?'<b style="color:var(--hurt)">You have fallen.</b> You rise when this fight ends.':`You are the ${ROLES[(grMe()||{}).r||'dps'][0].toLowerCase()}. ${(grMe()||{}).r==='tank'?'Enemies attack you most; you take half damage.':(grMe()||{}).r==='heal'?'You heal the most injured ally every second.':'Deal as much damage as you can.'}`}</p></section>
@@ -6171,6 +6188,8 @@ let KR={t:0,k0:null};
 const OFF_EFF=.5, OFF_FULL=8*3600, OFF_ITEM=.5, OFF_UP=.5;
 const killRate=()=>clamp(S.kr||1/17,1/90,1/4);
 function offline(sec){
+ // A suspended tab can resume an in-flight group; never replace that run with zone farming.
+ if(GR&&!GR.over&&S.mode==='group'){ GR.hb=1; GR.tick=1; MP.lastP=''; mpRetry(true); mpPresence(true); return null; }
  ANN.q=true; setTimeout(()=>{ ANN.q=false; },0);
  if(sec>=25&&isFinite(sec)){ S.offW=(S.offW||0)+sec; S.offC=(S.offC||0)+Math.min(sec,offMax()); }
  sec=Math.min(sec,offMax()); if(sec<45) return null; const adg0=S.adG||0, aj0=Object.assign({sold:0,salv:0,g:0},S.ajn||{}), ad0=Object.assign({w:0,l:0},S.adn||{}), pj0=S.pjn||0, sup0=S.supn||0, fi0=S.fishN||0;
@@ -6555,15 +6574,22 @@ const pnum=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):a;
 const isCls=c=>typeof c==='string'&&Object.prototype.hasOwnProperty.call(CLS,c);
 const cid=()=>MP.uid?MP.uid+'-'+SLOT:'me';
 const MP={p:null,db:null,room:null,uid:null,peers:[],onl:new Set(),players:{},guilds:{},pready:false,gready:false,ver:0,gr:null,grId:'',myPeer:'',lastP:'',lastD:'',pt:99,busy:false,werr:'',warned:false};
-function onlinePlayers(){ return MP.peers.filter(x=>!x.isMe&&peerOn(x)).map(x=>({peer:x.peer,n:pstr(x.presence.n,14),l:pnum(x.presence.l,1,99),c:isCls(x.presence.c)?x.presence.c:'warrior'})); }
-function onlineLabel(){ return MP.room?`${Math.max(1,MP.peers.length)} adventurer${MP.peers.length===1?'':'s'} online`:mpConnectionLabel(); }
-function mpConnectionLabel(){ if(!fbCfg()||inClaude()) return 'Solo'; if(navigator.onLine===false) return 'Offline'; return MP.retryCount?'Reconnecting…':'Connecting…'; }
-function mpRefreshStatus(){ const el=$('#lgSelect .lgon'); if(el&&!MP.room) el.textContent=mpConnectionLabel(); const b=$('#online'); if(b) b.textContent=onlineCount(); }
+function onlinePlayers(){ if(!mpReady()) return []; return MP.peers.filter(x=>!x.isMe&&peerOn(x)).map(x=>({peer:x.peer,n:pstr(x.presence.n,14),l:pnum(x.presence.l,1,99),c:isCls(x.presence.c)?x.presence.c:'warrior'})); }
+function mpReady(){ return !!MP.room&&(!MP.fb||(MP.connected!==false&&navigator.onLine!==false)); }
+function onlineLabel(){ if(!mpReady()) return mpConnectionLabel(); const n=MP.peers.filter(x=>!x.isMe&&peerOn(x)).length+1; return `${n} adventurer${n===1?'':'s'} online`; }
+function mpConnectionLabel(){ if(!fbCfg()||inClaude()) return 'Solo'; if(navigator.onLine===false) return 'Offline'; return MP.retryCount||MP.wasOnline||MP.room?'Reconnecting…':'Connecting…'; }
+function mpRefreshStatus(){ const el=$('#lgSelect .lgon'); if(el) el.innerHTML=(mpReady()?'<i></i>Online &middot; ':'')+esc(onlineLabel()); const b=$('#online'); if(b) b.textContent=onlineCount(); for(const id of ['#onDot','#onBtn']){ const e=$(id); if(e) e.classList.toggle('on',mpReady()); } }
+function mpTransportState(ready){
+ if(MP.connected===ready) return; MP.connected=ready; MP.lastP=''; MP.lastPt=0; MP.pt=99; MP.ver++; dirty=true; dkSig='';
+ if(!ready){ MP.peers=[]; MP.onl=new Set(); }
+ else { const re=MP.wasOnline; MP.wasOnline=true; if(entered){ mpPresence(true); mpGuildRoom(); mpPartyRoom(); if(re) chat('sy','','Reconnected to the shared realm.'); } }
+ mpRefreshStatus(); try{ if($('#acctBox')) acctRender(); }catch(e){}
+}
 /* ---------- friends: a personal list of heroes (names are unique across the realm) ---------- */
 const FRMAX=50; let FRT='friends', FRON=null;
 const frList=()=>{ if(!S) return []; if(!Array.isArray(S.friends)) S.friends=[]; return S.friends; };
 const frHas=n=>frList().some(x=>x.toLowerCase()===String(n).toLowerCase());
-function frPeer(n){ const l=String(n).toLowerCase(); return MP.peers.find(x=>!x.isMe&&x.presence&&String(x.presence.n||'').toLowerCase()===l)||null; }
+function frPeer(n){ if(!mpReady()) return null; const l=String(n).toLowerCase(); return MP.peers.find(x=>!x.isMe&&x.presence&&String(x.presence.n||'').toLowerCase()===l)||null; }
 function frRec(n){ const l=String(n).toLowerCase(); for(const k in (MP.players||{})){ const q=MP.players[k]; if(String(q.n||'').toLowerCase()===l) return [k,q]; } return null; }
 const frOnline=()=>frList().filter(n=>frPeer(n));
 function frAdd(n){ n=pstr(n,14).trim(); if(!n||!S) return; if(n.toLowerCase()===String(S.name).toLowerCase()){ toast('That is you.'); return; } if(frHas(n)){ toast(`${n} is already your friend.`); return; }
@@ -6582,7 +6608,7 @@ function whoAct(p){ const a=typeof p.ad==='string'?p.ad:'', v=a.slice(a.indexOf(
  if(a.startsWith('r:')) return ['&#9813;','Raid: '+esc(v),'grp']; if(/^k\d+:/.test(a)) return ['&#128273;','Mythic +'+parseInt(a.slice(1))+' '+esc(v),'grp']; if(a.startsWith('d:')) return ['&#9873;','Dungeon: '+esc(v),'dng'];
  if(a.startsWith('q:')) return ['&#128270;','Looking for group: '+esc(v),'lfg'];
  const z=a.startsWith('z:')?parseInt(v):(typeof p.z==='number'?p.z:-1); return ['&#9876;',z>=0&&ZONES[z]?'Farming '+esc(ZONES[z].n):'Adventuring','zone']; }
-function whoHTML(){ if(!MP.room) return '<p class="kmut">Connect to the shared realm to see who is online.</p>';
+function whoHTML(){ if(!mpReady()) return '<p class="kmut">Connect to the shared realm to see who is online.</p>';
  const now=Date.now(), mine=PT?new Set(partyMembers(PT.id).map(m=>m.peer)):new Set(), myG=S.guild||'';
  let L=MP.peers.filter(x=>!x.isMe&&peerHere(x)).map(x=>{ const p=x.presence, c=peerCard(x), on=peerOn(x), act=whoAct(p), chat=MP.chatP&&now-(MP.chatP[x.peer]||0)<5*60000, pn=Array.isArray(p.pr)?p.pr.length:(p.pt?1:0);
   return Object.assign(c,{on,act,chat,lfg:!!p.gq||act[2]==='lfg',pt:p.pt||'',pn,gid:typeof p.g==='string'?p.g:'',idle:on?0:Math.max(0,Math.floor(now/60000)-(p.at|0)),pa:p.pa&&p.pa.r?Math.round(p.pa.r):0,inv:mine.has(x.peer)}); });
@@ -6599,7 +6625,7 @@ function whoHTML(){ if(!MP.room) return '<p class="kmut">Connect to the shared r
  return `<div class="whofs" role="group" aria-label="Filter">${chips}</div>${rows||`<p class="kmut">${WHOF==='lfg'?'Nobody is looking for a group right now.':WHOF==='gld'?'No guildmates online.':WHOF==='act'?'Nobody else is active right now.':'Nobody else is online right now.'}</p>`}`; }
 function friendsHTML(){
  const tabs=`<div class="tabs" role="tablist">${[['friends',`Friends (${frList().length})`],['online',`Who's online (${MP.room?MP.peers.filter(x=>!x.isMe&&peerHere(x)).length:0})`]].map(([k,l])=>`<button class="tab" role="tab" type="button" aria-selected="${FRT===k}" data-act="frtab" data-arg="${k}">${l}</button>`).join('')}</div>`;
- const conn=MP.room?`<p class="kmut" style="margin:4px 0 10px"><span class="ondot on"></span>${esc(onlineCount())} on the realm</p>`:'<p class="kmut" style="margin:4px 0 10px"><span class="ondot"></span>Not connected to the shared realm, so friends\' status is unavailable.</p>';
+ const conn=mpReady()?`<p class="kmut" style="margin:4px 0 10px"><span class="ondot on"></span>${esc(onlineCount())} on the realm</p>`:'<p class="kmut" style="margin:4px 0 10px"><span class="ondot"></span>Not connected to the shared realm, so friends\' status is unavailable.</p>';
  if(FRT==='online') return `<section class="panel">${tabs}${conn}${whoHTML()}</section>`;
  const fl=frList().slice().sort((a,b)=>(frPeer(b)?1:0)-(frPeer(a)?1:0)||a.localeCompare(b));
  return `<section class="panel">${tabs}${conn}<div class="fradd"><input class="minp" id="frIn" type="text" maxlength="14" placeholder="Add a friend by hero name" autocomplete="off" aria-label="Hero name to add as a friend"><button class="btn" data-act="fradd" data-arg="" type="button">Add</button></div>
@@ -6608,7 +6634,7 @@ const peerHere=x=>!!(x&&x.presence&&typeof x.presence.n==='string'&&x.presence.n
 const peerOn=x=>!!(x&&x.presence&&typeof x.presence.n==='string'&&x.presence.n&&x.presence.ac===1&&typeof x.presence.at==='number'&&Math.floor(Date.now()/60000)-x.presence.at<=2);
 setInterval(()=>{ try{ if(!document.hidden) mpPresence(true); }catch(e){} },30000);
 document.addEventListener('visibilitychange',()=>{ try{ mpPresence(true); }catch(e){} });
-function onlineCount(){ if(!MP.room) return mpConnectionLabel(); const n=MP.peers.filter(x=>!x.isMe&&peerOn(x)).length+1; return `${n} online`; }
+function onlineCount(){ if(!mpReady()) return mpConnectionLabel(); const n=MP.peers.filter(x=>!x.isMe&&peerOn(x)).length+1; return `${n} online`; }
 /* ---------- Firebase backend (used only when the game runs outside claude.ai, e.g. on Netlify) ---------- */
 const FBV='10.12.2';
 const fbCfg=()=>{ const c=window.MYTHORIA_FIREBASE; return c&&typeof c==='object'&&c.apiKey&&c.projectId?c:null; };
@@ -6645,32 +6671,37 @@ async function fbInit(){
  let off=0; try{ rt.ref('.info/serverTimeOffset').on('value',s=>{ off=s.val()||0; }); }catch(e){}
  try{ await new Promise(r=>{ let ok=false; const f=()=>{ if(!ok){ ok=true; r(); } }; rt.ref('.info/serverTimeOffset').once('value',s=>{ off=s.val()||0; f(); }); setTimeout(f,2500); }); }catch(e){}
  const now=()=>Date.now()+off, TS=fb.database.ServerValue.TIMESTAMP;
- const myPeer='p'+Math.random().toString(36).slice(2,12);
+ const myPeer='p'+Math.random().toString(36).slice(2,12); let transportReady=false;
  const clean=k=>String(k).replace(/[.#$\[\]\/]/g,'_').slice(0,60);
  function mkRoom(name,full){
-  const base=rt.ref('rooms/'+clean(name)), evRef=base.child('ev'), prRef=base.child('pr/'+myPeer), hs={}, subs=[]; let left=false, peersFn=null;
+  const base=rt.ref('rooms/'+clean(name)), evRef=base.child('ev'), prRef=base.child('pr/'+myPeer), hs={}, subs=[]; let left=false, peersFn=null, connectionFn=null, epoch=0, armTimer=0, online=false;
   const t0=now();
   const q=evRef.orderByChild('t').startAt(t0-2000);
-  const onEv=s=>{ const v=s.val(); if(!v||typeof v.k!=='string') return; const fs=hs[v.k]; if(!fs) return; const m={topic:v.k,data:v.d||{},peer:v.p,sameTab:v.p===myPeer,isMe:v.u===uid}; fs.forEach(f=>{ try{ f(m); }catch(e){} }); };
+  const onEv=s=>{ if(left) return; const v=s.val(); if(!v||typeof v.k!=='string') return; const fs=hs[v.k]; if(!fs) return; const m={topic:v.k,data:v.d||{},peer:v.p,sameTab:v.p===myPeer,isMe:v.u===uid}; fs.forEach(f=>{ try{ f(m); }catch(e){} }); };
   q.on('child_added',onEv); subs.push(()=>q.off('child_added',onEv));
   evRef.orderByChild('t').endAt(t0-300000).limitToFirst(50).once('value',s=>{ s.forEach(c=>{ c.ref.remove().catch(()=>{}); }); }).catch(()=>{});
   let peers={};
-  let epT=0, epW=0; const emitPeers=()=>{ if(!peersFn) return; const n=Date.now(); if(n-epW<700){ if(!epT) epT=setTimeout(()=>{ epT=0; emitPeers(); },700-(n-epW)); return; } epW=n; const list=Object.keys(peers).map(k=>({peer:k,kind:'viewer',isMe:peers[k].u===uid,sameTab:k===myPeer,presence:peers[k].d||{}})); if(!list.some(x=>x.sameTab)) list.push({peer:myPeer,kind:'viewer',isMe:true,sameTab:true,presence:{}}); try{ peersFn({peers:list}); }catch(e){} };
+  let epT=0, epW=0; const emitPeers=()=>{ if(left||!peersFn||!transportReady) return; const n=Date.now(); if(n-epW<700){ if(!epT) epT=setTimeout(()=>{ epT=0; emitPeers(); },700-(n-epW)); return; } epW=n; const list=Object.keys(peers).map(k=>({peer:k,kind:'viewer',isMe:peers[k].u===uid,sameTab:k===myPeer,presence:peers[k].d||{}})); if(!list.some(x=>x.sameTab)) list.push({peer:myPeer,kind:'viewer',isMe:true,sameTab:true,presence:{}}); try{ peersFn({peers:list}); }catch(e){} };
   if(full){
    const pq=base.child('pr'); const onP=s=>{ peers=s.val()||{}; emitPeers(); }; pq.on('value',onP); subs.push(()=>pq.off('value',onP));
-   const conn=rt.ref('.info/connected'); const onC=s=>{ if(s.val()&&!left){ prRef.onDisconnect().remove(); prRef.update({u:uid,t:TS}).catch(()=>{}); } }; conn.on('value',onC); subs.push(()=>conn.off('value',onC));
+   const conn=rt.ref('.info/connected');
+   const mark=v=>{ if(transportReady===v) return; transportReady=v; if(connectionFn) connectionFn(v); if(v) emitPeers(); };
+   const arm=async e=>{ try { await prRef.onDisconnect().remove(); if(left||e!==epoch||!online) return; await prRef.update({u:uid,t:TS}); if(!left&&e===epoch&&online) mark(true); } catch(err){ if(!left&&e===epoch&&online){ mark(false); armTimer=setTimeout(()=>{ armTimer=0; arm(e); },5000); } } };
+   const onC=s=>{ if(left) return; online=!!s.val(); const e=++epoch; clearTimeout(armTimer); armTimer=0; mark(false); if(online) arm(e); }; conn.on('value',onC); subs.push(()=>conn.off('value',onC));
   }
   return {
    on(topic,fn){ (hs[topic]=hs[topic]||[]).push(fn); return ()=>{ hs[topic]=(hs[topic]||[]).filter(f=>f!==fn); }; },
-   async emit(topic,data){ if(left) throw new Error('left'); const r=evRef.push(); await r.set({k:String(topic).slice(0,20),d:data==null?{}:JSON.parse(JSON.stringify(data)),p:myPeer,u:uid,t:TS}); setTimeout(()=>r.remove().catch(()=>{}),30000); },
-   async presence(patch){ if(left) return; const clr={}; for(const k in patch) clr[k]=patch[k]==null?null:JSON.parse(JSON.stringify(patch[k])); await prRef.update({u:uid,t:TS}); await prRef.child('d').update(clr); },
+   async emit(topic,data){ if(left||!transportReady||navigator.onLine===false) throw new Error('Realm disconnected'); const r=evRef.push(); await r.set({k:String(topic).slice(0,20),d:data==null?{}:JSON.parse(JSON.stringify(data)),p:myPeer,u:uid,t:TS}); setTimeout(()=>r.remove().catch(()=>{}),30000); },
+   async presence(patch){ if(left||!transportReady||navigator.onLine===false) throw new Error('Realm disconnected'); const clr={u:uid,t:TS}; for(const k in patch) clr['d/'+k]=patch[k]==null?null:JSON.parse(JSON.stringify(patch[k])); await prRef.update(clr); },
+   onConnection(fn){ connectionFn=fn; fn(transportReady); return ()=>{ connectionFn=null; }; },
+   retryConnection(){ if(!left) rt.goOnline(); },
    onPeers(fn){ peersFn=fn; emitPeers(); return ()=>{ peersFn=null; }; },
    async join(sub){ return mkRoom(name+'~'+sub,false); },
-   leave(){ left=true; subs.forEach(f=>{ try{ f(); }catch(e){} }); if(full){ prRef.onDisconnect().cancel(); prRef.remove().catch(()=>{}); } }
+   leave(){ if(left) return; left=true; ++epoch; clearTimeout(armTimer); clearTimeout(epT); subs.forEach(f=>{ try{ f(); }catch(e){} }); if(full){ transportReady=false; if(connectionFn) connectionFn(false); prRef.remove().then(()=>prRef.onDisconnect().cancel()).catch(()=>{}); } }
   };
  }
  const room=mkRoom('main',true);
- window.addEventListener('pagehide',()=>{ try{ room.leave(); }catch(e){} });
+ window.addEventListener('pagehide',e=>{ if(!e.persisted){ try{ room.leave(); }catch(e){} } });
  const userNs={ id:async()=>uid, me:async()=>({id:uid,email:auth.currentUser&&auth.currentUser.email||null}) };
  return {user:userNs,room,db,fb:true};
 }
@@ -6685,11 +6716,11 @@ function mpStart(force=false){
   else return;
   let uid=null; try{ if(u&&u.id) uid=(await u.id())||null; }catch(e){}
   if(hosted&&(!r||!d||!uid)) throw new Error('Incomplete realm connection');
-  MP.user=u||null; MP.uid=uid; MP.room=r||null; MP.db=d||null;
-  if(MP.room) mpRoom();
+  MP.user=u||null; MP.uid=uid; MP.room=r||null; MP.db=d||null; MP.connected=hosted&&r&&typeof r.onConnection==='function'?false:true;
+  if(MP.room){ mpRoom(); if(hosted&&typeof r.onConnection==='function') r.onConnection(mpTransportState); }
   if(MP.db&&MP.uid) mpDb();
   MP.retryCount=0; MP.retryAt=0; MP.fbErr=''; dirty=true; mpPresence();
-  if(hosted&&recovering){ try{ cloudPull(); if(ACCT&&MP.db) acctPull(); if(entered){ MP.pt=99; mpGuildRoom(); mpPartyRoom(); chat('sy','','Reconnected to the shared realm.'); } }catch(e){} }
+  if(hosted&&recovering){ try{ cloudPull(); if(ACCT&&MP.db) acctPull(); if(entered&&mpReady()){ MP.pt=99; mpGuildRoom(); mpPartyRoom(); chat('sy','','Reconnected to the shared realm.'); } }catch(e){} }
   if(MP.room){ try{ refreshSelect(); acctRender(); }catch(e){} }
   mpRefreshStatus();
  })().catch(e=>{
@@ -6698,10 +6729,12 @@ function mpStart(force=false){
  MP.p=p; return p;
 }
 /* A failed first attempt must not lock a player into solo mode for the entire session. */
-function mpRetry(force=false){ if(!MP.room&&!MP.p&&!document.hidden&&fbCfg()&&!inClaude()&&navigator.onLine!==false) return mpStart(force); return Promise.resolve(); }
+function mpRetry(force=false){ if(MP.room){ if(force&&!mpReady()&&typeof MP.room.retryConnection==='function'&&navigator.onLine!==false){ try{ MP.room.retryConnection(); }catch(e){} } return Promise.resolve(); } if(!MP.p&&!document.hidden&&fbCfg()&&!inClaude()&&navigator.onLine!==false) return mpStart(force); return Promise.resolve(); }
 setInterval(()=>mpRetry(),5000);
-window.addEventListener('online',()=>mpRetry(true));
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mpRetry(); });
+window.addEventListener('online',()=>{ mpRetry(true); MP.lastP=''; mpPresence(true); mpRefreshStatus(); });
+window.addEventListener('offline',()=>{ mpRefreshStatus(); dirty=true; });
+window.addEventListener('pageshow',e=>{ if(e.persisted){ mpRetry(true); MP.lastP=''; mpPresence(true); mpRefreshStatus(); } });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ mpRetry(true); MP.lastP=''; mpPresence(true); mpRefreshStatus(); } });
 function mpRoom(){
  const r=MP.room;
  try{ r.onPeers(ch=>{
@@ -6766,31 +6799,35 @@ function mpDb(){
   if(S&&S.guild&&!o[S.guild]&&MP.pready){ log('Your guild no longer exists.','sys'); gReset(); }
   else if(S&&S.guild&&o[S.guild]&&o[S.guild].k.includes(cid())){ log(`You were removed from <b>${esc(o[S.guild].n)}</b>.`,'sys'); toast('You were removed from your guild',true); gReset(); } },()=>{ MP.dberr=true; }); }catch(e){}
 }
-function mpEmit(topic,data){ if(MP.room) MP.room.emit(topic,data).catch(()=>{}); }
+function mpEmit(topic,data){ if(mpReady()) MP.room.emit(topic,data).catch(()=>{}); }
 function myAct(){ try{ if(S.dead) return 'dead'; if(PVLV) return 'pv'; if(GR) return 'g:'+String(gParse(GR.k).d.n).slice(0,22); if(WB.joined&&WB.on) return 'w:'+String(WB.name).slice(0,22); if(S.mode==='dungeon'&&run&&DUNG[run.d]){ const D=DUNG[run.d]; return (run.key?'k'+(run.key|0)+':':D.raid?'r:':'d:')+String(D.n).slice(0,22); } if(GQ2) return 'q:'+String(gParse(GQ2.k).d.n).slice(0,22); return 'z:'+(S.zone|0); }catch(e){ return ''; } }
 function mpPresence(force){
- if(!MP.room||!S||!entered) return; const now=Date.now(); if(!force&&now-(MP.lastPt||0)<4000) return;
+ if(!mpReady()||!S||!entered) return; const now=Date.now(); if(!force&&now-(MP.lastPt||0)<4000) return;
  const hp=Math.round(hpPct()/10)*10;
- const pr={b:myBd(),ad:myAct(),ac:document.hidden?0:1,at:Math.floor(Date.now()/60000),sp:specOf(),u:MP.uid,s:SLOT,n:S.name,l:S.lvl,c:S.cls,f:S.fac,lk:S.lk,gr:gearPack(S),g:S.guild||null,z:S.mode==='zone'?S.zone:-1,ti:titleOf()||'',gq:GQ2?{k:GQ2.k,r:GQ2.r,t:GQ2.t,h:GQ2.h||[]}:null,pt:PT?PT.id:null,pj:PT?PT.j:0,pk:PT&&Array.isArray(PT.kk)?PT.kk.slice(0,12):null,pr:PT?Object.entries(ptRoster()).slice(0,PMAX).map(([c,e])=>[c,e.n,e.c,e.l,e.j,e.t]):null,hp,wb:(WB.joined&&WB.on)?WB.slot:0,sw:SPEC&&!SPEC.over&&SPEC.g?SPEC.g:null,gx:GR&&!GR.over&&GR.isLead&&GR.gid?{g:GR.gid,k:GR.k,m:GR.m.slice(0,10).map(x=>[x.cid,x.n,x.c,x.r,x.l])}:null,pa:S.lvl>=PVLVL&&S.pvp?{r:Math.round(S.pvp.r),il:pvAvgIl(),b:PVLV||PVD?1:0}:null}; const k=JSON.stringify(pr); if(k===MP.lastP) return; MP.lastP=k; MP.lastPt=now;
- MP.room.presence(pr).catch(()=>{});
+ const pr={b:myBd(),ad:myAct(),ac:document.hidden?0:1,at:Math.floor(Date.now()/60000),sp:specOf(),u:MP.uid,s:SLOT,n:S.name,l:S.lvl,c:S.cls,f:S.fac,lk:S.lk,gr:gearPack(S),g:S.guild||null,z:S.mode==='zone'?S.zone:-1,ti:titleOf()||'',gq:GQ2?{k:GQ2.k,r:GQ2.r,t:GQ2.t,h:GQ2.h||[]}:null,pt:PT?PT.id:'',pj:PT?PT.j:0,pk:PT&&Array.isArray(PT.kk)?PT.kk.slice(0,12):null,pr:PT?Object.entries(ptRoster()).slice(0,PMAX).map(([c,e])=>[c,e.n,e.c,e.l,e.j,e.t]):null,hp,wb:(WB.joined&&WB.on)?WB.slot:0,sw:SPEC&&!SPEC.over&&SPEC.g?SPEC.g:null,gx:GR&&!GR.over&&GR.isLead&&GR.gid?{g:GR.gid,k:GR.k,m:GR.m.slice(0,10).map(x=>[x.cid,x.n,x.c,x.r,x.l])}:null,pa:S.lvl>=PVLVL&&S.pvp?{r:Math.round(S.pvp.r),il:pvAvgIl(),b:PVLV||PVD?1:0}:null}; const k=JSON.stringify(pr); if(k===MP.lastP) return; MP.lastP=k; MP.lastPt=now;
+ const room=MP.room; room.presence(pr).catch(()=>{ if(MP.room===room&&MP.lastP===k){ MP.lastP=''; MP.lastPt=0; } });
 }
-async function mpGuildRoom(){
- const id=(S&&entered&&S.guild)||''; if(id===MP.grId||!MP.room) return; MP.grId=id;
- if(MP.gr){ try{ MP.gr.leave(); }catch(e){} MP.gr=null; }
- if(!id) return;
- try{ const r=await MP.room.join('g-'+id); if(MP.grId!==id){ r.leave(); return; } MP.gr=r;
-  r.on('chat',m=>{ if(m.sameTab) return; const d=m.data||{}; if(d.k==='ann'){ annIn(d,'gs',m); return; } const t=pstr(d.t,140); if(!t||chSeen(d.id)) return; chat('gd',esc(pname(d.n)||'Member'),esc(t),0,pstr(d.g,24),pstr(d.b,4)); }); }catch(e){}
+async function mpChatRoom(slot,id,sub,handler){
+ const idKey=slot+'Id', pendingKey=slot+'Pending', retryKey=slot+'RetryAt';
+ if(MP[idKey]!==id){ MP[idKey]=id; MP[pendingKey]=null; MP[retryKey]=0; if(MP[slot]){ try{ MP[slot].leave(); }catch(e){} MP[slot]=null; } }
+ if(!id||!mpReady()||MP[slot]||MP[pendingKey]||Date.now()<(MP[retryKey]||0)) return;
+ const parent=MP.room, token={}; MP[pendingKey]=token;
+ let r=null;
+ try{ r=await parent.join(sub+id); if(MP.room!==parent||MP[pendingKey]!==token||MP[idKey]!==id){ r.leave(); return; } r.on('chat',handler); MP[slot]=r; MP[retryKey]=0; }
+ catch(e){ if(r) try{ r.leave(); }catch(x){} if(MP[pendingKey]===token) MP[retryKey]=Date.now()+5000; }
+ finally{ if(MP[pendingKey]===token) MP[pendingKey]=null; }
 }
+function mpGuildRoom(){ return mpChatRoom('gr',(S&&entered&&S.guild)||'','g-',m=>{ if(m.sameTab) return; const d=m.data||{}; if(d.k==='ann'){ annIn(d,'gs',m); return; } const t=pstr(d.t,140); if(!t||chSeen(d.id)) return; chat('gd',esc(pname(d.n)||'Member'),esc(t),0,pstr(d.g,24),pstr(d.b,4)); }); }
 function mpSay(ch,text,id){
  const r=ch==='gd'?MP.gr:ch==='pt'?MP.pr:MP.room; if(!r) return;
 
  r.emit('chat',Object.assign(ch==='tr'?{n:S.name,t:text,k:'tr',id:id||''}:{n:S.name,t:text,id:id||''},S.guild&&S.gname?{g:myGTag()}:{},myBd()?{b:myBd()}:{})).catch(e=>{ if(!MP.warned){ MP.warned=true; chat('sy','','Your message could not be sent. Your access to this page may be view-only. Ask the owner for Contributor access.'); } });
 }
 function mpMark(now){ if(now) MP.pt=99; }
-function mpLeave(){ PT=null; PINV=null; GQ2=null; if(GR) grpLeave(); if(MP.pr){ try{ MP.pr.leave(); }catch(e){} MP.pr=null; } MP.prId=''; if(MP.room) MP.room.presence({u:null,n:null,l:null,c:null,f:null,g:null,pt:null,pj:null,hp:null,wb:null,gq:null}).catch(()=>{}); MP.lastP=''; if(MP.gr){ try{ MP.gr.leave(); }catch(e){} MP.gr=null; } MP.grId=''; }
+function mpLeave(){ PT=null; PINV=null; GQ2=null; if(GR) grpLeave(); if(MP.pr){ try{ MP.pr.leave(); }catch(e){} MP.pr=null; } MP.prId=''; MP.prPending=null; if(MP.room) MP.room.presence({u:null,n:null,l:null,c:null,f:null,g:null,pt:null,pj:null,hp:null,wb:null,gq:null}).catch(()=>{}); MP.lastP=''; if(MP.gr){ try{ MP.gr.leave(); }catch(e){} MP.gr=null; } MP.grId=''; MP.grPending=null; }
 function mpEnter(){
  mpStart().then(()=>{ if(!entered) return; MP.pt=99; dkSwitch(DK); mpPresence(true); mpGuildRoom();
-  chat('sy','',MP.room?'You are connected to the realm. Only real players speak here. Type /who to see who is online.':'Chat and guilds are offline in this view. Open the shared link while signed in to play with others.'); });
+  chat('sy','',mpReady()?'You are connected to the realm. Only real players speak here. Type /who to see who is online.':'Chat and guilds are offline in this view. Open the shared link while signed in to play with others.'); });
 }
 function mpTick(dt){
  if(!S||!entered) return;
@@ -6867,10 +6904,10 @@ function ptRoster(){ if(!PT) return {}; if(!PT.r||typeof PT.r!=='object') PT.r={
 function ptRemember(m){ if(!PT||!m||!m.cid||m.me) return; const r=ptRoster(); r[m.cid]={n:pname(m.n),c:isCls(m.c)?m.c:'warrior',l:pnum(m.l,1,100)|0,f:m.f==='dusk'?'dusk':'dawn',g:pstr(m.g||'',24),ti:pstr(m.ti||'',40),j:pnum(m.j,0,4e12),t:Date.now()}; }
 function partyMembers(id){
  const out=[], seen=new Set([cid()]), mine=PT&&PT.id===id, now=Date.now(), kk=new Set(mine&&Array.isArray(PT.kk)?PT.kk:[]);
- for(const x of MP.peers){ const p=x.presence; if(x.isMe||!p||p.pt!==id||!Array.isArray(p.pk)) continue; p.pk.slice(0,12).forEach(c=>kk.add(pstr(c,90))); }
+ for(const x of (mpReady()?MP.peers:[])){ const p=x.presence; if(x.isMe||!p||p.pt!==id||!Array.isArray(p.pk)) continue; p.pk.slice(0,12).forEach(c=>kk.add(pstr(c,90))); }
  if(mine&&kk.has(cid())&&now-(PT.j||0)>20000&&!partyMembers.kicking){ partyMembers.kicking=true; setTimeout(()=>{ partyMembers.kicking=false; if(PT&&PT.id===id){ partyLeave(true); toast('You were removed from the party.',true); chat('sy','','You were removed from the party.'); } },0); }
  if(mine) out.push(meCard());
- for(const x of MP.peers){ if(x.isMe) continue; const p=x.presence; if(!p||!p.n) continue; const m=peerCard(x);
+ for(const x of (mpReady()?MP.peers:[])){ if(x.isMe) continue; const p=x.presence; if(!p||!p.n) continue; const m=peerCard(x);
   if(p.pt!==id){ if(mine&&PT.r&&PT.r[m.cid]&&p.pt!==undefined){ delete PT.r[m.cid]; } continue; }
   if(kk.has(m.cid)){ if(mine&&PT.r) delete PT.r[m.cid]; continue; }
   if(seen.has(m.cid)) continue; seen.add(m.cid); out.push(m); if(mine){ ptRemember(m);
@@ -6882,8 +6919,8 @@ function partyMembers(id){
 const partyLead=ms=>ms.find(m=>!m.off)||null;
 /* a party's real size: members online now plus the members they remember (offline but still in the party), minus anyone removed */
 function partyHead(id){ const now=Date.now(), on=[], all=new Map(), kk=new Set();
- for(const x of MP.peers){ const p=x.presence; if(x.isMe||!p||p.pt!==id) continue; if(Array.isArray(p.pk)) p.pk.slice(0,12).forEach(c=>kk.add(pstr(c,90))); }
- for(const x of MP.peers){ const p=x.presence; if(x.isMe||!p||!p.n||p.pt!==id) continue; const m=peerCard(x); if(kk.has(m.cid)) continue;
+ for(const x of (mpReady()?MP.peers:[])){ const p=x.presence; if(x.isMe||!p||p.pt!==id) continue; if(Array.isArray(p.pk)) p.pk.slice(0,12).forEach(c=>kk.add(pstr(c,90))); }
+ for(const x of (mpReady()?MP.peers:[])){ const p=x.presence; if(x.isMe||!p||!p.n||p.pt!==id) continue; const m=peerCard(x); if(kk.has(m.cid)) continue;
   if(peerHere(x)){ on.push(m); all.set(m.cid,{n:m.n,l:m.l,on:1}); } else if(!all.has(m.cid)) all.set(m.cid,{n:m.n,l:m.l,on:0});
   if(Array.isArray(p.pr)) p.pr.slice(0,PMAX).forEach(e=>{ if(!Array.isArray(e)) return; const c=pstr(e[0],90); if(!c||kk.has(c)||all.has(c)||now-pnum(e[5],0,4e12)>PT_KEEP) return; all.set(c,{n:pstr(e[1],14)||'Hero',l:pnum(e[3],1,100)|0,on:0}); }); }
  return {on,all:[...all.values()]}; }
@@ -6912,28 +6949,22 @@ function partyFx(){
 }
 const rid6=()=>Math.random().toString(36).slice(2,8).padEnd(6,'x');
 function partySet(id){ if(!id&&PT&&MP.room) mpEmit('party',{t:'pleave',pid:PT.id,cid:cid()}); PT=id?{id,j:Date.now(),r:{}}:null; if(S) S.pt=PT; mpPartyRoom(); mpPresence(true); dkSig=''; dirty=true; try{ save(); }catch(e){} }
-function partyCreate(){ if(!MP.room||PT) return; partySet(rid6()); DKT='party'; dkSwitch('pt'); toast('Party created'); chat('sy','','You created a party. Invite players from the Find players tab.'); }
-function partyJoin(id){ if(!MP.room||PT||!pidOk(id)) return; if(partyHead(id).all.length>=PMAX){ toast('That party is full.',true); return; } partySet(id); mpEmit('party',{t:'unk',pid:id,cid:cid()}); DKT='party'; dkSwitch('pt'); toast('You joined the party'); chat('sy','','You joined the party. Party chat is in the Party tab.'); }
+function partyCreate(){ if(!mpReady()||PT) return; partySet(rid6()); DKT='party'; dkSwitch('pt'); toast('Party created'); chat('sy','','You created a party. Invite players from the Find players tab.'); }
+function partyJoin(id){ if(!mpReady()||PT||!pidOk(id)) return; if(partyHead(id).all.length>=PMAX){ toast('That party is full.',true); return; } partySet(id); mpEmit('party',{t:'unk',pid:id,cid:cid()}); DKT='party'; dkSwitch('pt'); toast('You joined the party'); chat('sy','','You joined the party. Party chat is in the Party tab.'); }
 function partyLeave(silent){ if(!PT) return; partySet(null); if(DK==='pt') dkSwitch('g'); if(!silent) toast('You left the party'); }
 function partyInvite(peer){
- if(!MP.room||!peer||peer==='me') return; if(!PT){ partySet(rid6()); dkSwitch('pt'); }
+ if(!mpReady()||!peer||peer==='me') return; if(!PT){ partySet(rid6()); dkSwitch('pt'); }
  if(partyMembers(PT.id).length>=PMAX){ toast('Your party is full.',true); return; }
  mpEmit('party',{t:'inv',to:peer,pid:PT.id,n:S.name}); { const x=MP.peers.find(q=>q.peer===peer), nm=x&&x.presence&&x.presence.n?pstr(x.presence.n,14):'that player'; toast(`Party invite sent to ${nm}`,true); chat('sy','',`Party invite sent to <b>${esc(nm)}</b>. Waiting for them to accept\u2026`); PSENT[peer]=Date.now(); dkSig=''; }
 }
-function partyKick(c){ if(!PT||!c) return; const ms=partyMembers(PT.id), ld=partyLead(ms); if(!ld||!ld.me){ toast('Only the party leader can remove members.',true); return; } const m=ms.find(x=>x.cid===c); if(!m||m.me) return;
+function partyKick(c){ if(!mpReady()||!PT||!c) return; const ms=partyMembers(PT.id), ld=partyLead(ms); if(!ld||!ld.me){ toast('Only the party leader can remove members.',true); return; } const m=ms.find(x=>x.cid===c); if(!m||m.me) return;
  PT.kk=[c,...(Array.isArray(PT.kk)?PT.kk.filter(x=>x!==c):[])].slice(0,12); if(PT.r) delete PT.r[c]; mpEmit('party',{t:'kick',pid:PT.id,cid:c,to:m.peer||''}); try{ save(); }catch(e){} mpPresence(true); dkSig=''; dirty=true; toast(`Removed ${m.n} from the party`); chat('sy','',`You removed <b>${esc(m.n)}</b> from the party.`); }
 const PSENT={};
-function partyAccept(){ const v=PINV; PINV=null; dkSig=''; pinvHide(); if(!v||Date.now()-v.t>60000) return; mpEmit('party',{t:'ans',to:v.peer,ok:1,n:S.name}); if(PT) partySet(null); partyJoin(v.pid); }
+function partyAccept(){ if(!mpReady()) return toast('Wait for the realm to reconnect, then accept the invite.',true); const v=PINV; PINV=null; dkSig=''; pinvHide(); if(!v||Date.now()-v.t>60000) return; mpEmit('party',{t:'ans',to:v.peer,ok:1,n:S.name}); if(PT) partySet(null); partyJoin(v.pid); }
 function partyDecline(){ const v=PINV; PINV=null; dkSig=''; pinvHide(); if(v) mpEmit('party',{t:'ans',to:v.peer,ok:0,n:S.name}); renderDeck(); }
 function pinvShow(){ const v=PINV; if(!v) return; $('#pinvTxt').textContent=`${v.n} wants you in their party`; const pm=$('#pinvModal'); pm.classList.remove('on'); void pm.offsetWidth; pm.classList.add('on'); clearTimeout(pinvShow.t); pinvShow.t=setTimeout(()=>{ if(PINV===v){ PINV=null; pinvHide(); dkSig=''; } },60000); }
 function pinvHide(){ $('#pinvModal').classList.remove('on'); }
-async function mpPartyRoom(){
- const id=PT?PT.id:''; if(id===MP.prId||!MP.room) return; MP.prId=id;
- if(MP.pr){ try{ MP.pr.leave(); }catch(e){} MP.pr=null; }
- if(!id) return;
- try{ const r=await MP.room.join('p-'+id); if(MP.prId!==id){ r.leave(); return; } MP.pr=r;
-  r.on('chat',m=>{ if(m.sameTab) return; const d=m.data||{}; const t=pstr(d.t,140); if(!t||chSeen(d.id)) return; chat('pt',esc(pname(d.n)||'Member'),esc(t),0,pstr(d.g,24),pstr(d.b,4)); }); }catch(e){}
-}
+function mpPartyRoom(){ return mpChatRoom('pr',PT?PT.id:'','p-',m=>{ if(m.sameTab) return; const d=m.data||{}; const t=pstr(d.t,140); if(!t||chSeen(d.id)) return; chat('pt',esc(pname(d.n)||'Member'),esc(t),0,pstr(d.g,24),pstr(d.b,4)); }); }
 /* ---- deck rendering ---- */
 function pcard(m,o){ o=o||{}; const c=CLS[m.c]||CLS.warrior;
  return `<div class="pc${m.me?' me':''}"><div class="portrait ${m.f==='dusk'?'dusk':''}">${portraitSVG(m.c,m.f,m.lk)}</div><div class="pi"><div class="pn">${(()=>{ try{ return isDevName(m.n)?'<i class="devt">DEV</i>':''; }catch(e){ return ''; } })()}<b class="plink" ${m.me?'data-prof="me"':m.peer?`data-prof="peer:${esc(m.peer)}"`:`data-pname="${esc(m.n)}"`} tabindex="0" role="button">${bdHTML(m.b)}${esc(m.n)}${m.sp&&m.sp.mk?`<i class="wmk" title="Current Mythic+ key">M+${m.sp.mk}</i>`:''}</b>${o.lead?'<span class="ldt">[Leader]</span><span class="crown" title="Party leader">♕</span>':''}${m.me?'<span class="pm" style="flex:none">(you)</span>':''}</div><div class="pm">Lv ${m.l} ${c.n}${typeof m.z==='number'&&m.z>=0&&ZONES[m.z]?` &middot; ${ZONES[m.z].n}`:m.z===-1&&m.peer&&!m.me&&m.z!==undefined?' &middot; in a dungeon':''}${m.off?` &middot; <span class="poff">Offline${m.seenT?' &middot; seen '+agoTxt(m.seenT):''}</span>`:''}${m.g?` <span class="gtag">[${esc(m.g)}]</span>`:''}</div><div class="phr"><div class="bar hp thin" title="Health ${m.hp}%"><i style="width:${m.hp}%"></i></div><span class="php num">${m.hp}% HP</span></div>${o.dm!=null?`<div class="pdm"><i style="width:${o.dp}%"></i><span>${fmt(o.dm)} damage</span></div>`:''}</div>${!m.off&&(m.peer||m.me)&&o.dm==null?'<i class="pon" title="Online"></i>':''}${o.act||''}</div>`;
@@ -6964,7 +6995,7 @@ function pcHTML(){ if(!PT) return ''; if(!MP.db) return ''; const c=PCH[PT.id];
 const PFXI={Fellowship:'\u2726','Fighting together':'\u2694','Battle Shout':'\u2694','Prayer of Mending':'\u2766','Arcane Brilliance':'\u2735','Expose Weakness':'\u25CE','Hunter\u2019s Mark':'\u27B6','Curse of Weakness':'\u2620'};
 function partyFxHTML(){ const fx=partyFx(); if(!fx.list.length) return '<p class="pfxnone"><b>Party synergies</b> start when a second player joins.</p>'; const op=DET['pfx']===true; return `<details class="pfxd" data-k="pfx"${op?' open':''}><summary><b>Party synergies (${fx.list.length})</b><span class="pfxic">${fx.list.map(x=>`<i class="${x.deb?'deb':'buf'}" title="${esc(x.n)}">${PFXI[x.n]||'\u2726'}</i>`).join('')}</span><span class="pfxch">\u25BE</span></summary><div class="pfxl">${fx.list.map(x=>`<div class="pfx ${x.deb?'deb':'buf'}"><span class="pfi" aria-hidden="true">${PFXI[x.n]||'\u2726'}</span><div class="pft"><b>${esc(x.n)}</b><small>${esc(x.d.charAt(0).toUpperCase()+x.d.slice(1))}</small></div><span class="pfs">${x.by?'from '+esc(x.by):'Global passive'}</span></div>`).join('')}</div></details>`; }
 function dkParty(){
- if(!MP.room) return `<div class="pcs">${pcard(meCard())}</div><p class="dknote">Parties need the shared realm connection. Open the shared link while signed in to claude.ai to team up with other players.</p>`;
+ if(!mpReady()) return `<div class="pcs">${(PT?partyMembers(PT.id):[meCard()]).map(m=>pcard(m)).join('')}</div><p class="dknote">${PT?'Connection interrupted. Your party is saved; we will reconnect automatically.':'Parties need the shared realm connection.'}</p>${PT?'<button class="btn sm ptl" data-act="pleave" type="button">Leave party</button>':''}`;
  if(PT){ const ms=partyMembers(PT.id), ld=partyLead(ms), iLead=ld&&ld.me;
   return `<div class="dkh pth"><b>${esc(ld?ld.n:'Your')}'s party</b><span class="ptn">${ms.length}/${PMAX}</span><button class="btn sm ptl" data-act="pleave" type="button">Leave party</button></div><div class="pcs">`+
    ms.map((m,i)=>pcard(m,{lead:m===ld,act:iLead&&!m.me?`<button class="btn sm pk" data-act="pkick" data-arg="${esc(m.cid)}" title="Remove from party" aria-label="Remove ${esc(m.n)}" type="button">&times;</button>`:''})).join('')+`</div>`+
@@ -6981,7 +7012,7 @@ function dkRaid(){
  return `<div class="dkh"><b>Raid: ${esc(WB.name)}</b><span>${rs.length} fighting</span></div><div class="pcs">`+rs.slice(0,12).map(r=>pcard(r,{dm:r.dm,dp:Math.round(r.dm/top*100)})).join('')+`</div><p class="dknote">Raid damage so far: ${fmt(tot)}. ${partyBond()>0?`Your party bond adds +${Math.round(partyBond()*100)}% damage.`:''}</p>${wbLvBtn()}`;
 }
 function dkFind(){
- if(!MP.room) return `<p class="dknote">Finding players needs the shared realm connection. Open the shared link while signed in to claude.ai.</p>`;
+ if(!mpReady()) return `<p class="dknote">Finding players needs a live realm connection. We will reconnect automatically.</p>`;
  const op=openParties(), pl=MP.peers.filter(x=>!x.isMe&&peerHere(x)).map(x=>Object.assign(peerCard(x),{aw:!peerOn(x)}));
  const mine=PT?new Set(partyMembers(PT.id).map(m=>m.peer)):new Set();
  let h=`<h4>Open parties</h4>`+(op.length?op.map(q=>`<div class="dkrow"><div class="t"><b>${esc(q.lead)}'s party</b><small>${q.n}/${PMAX} players${q.on<q.n?` (${q.on} here)`:''} &middot; level ${q.lo===q.hi?q.lo:q.lo+' to '+q.hi}</small></div>${PT?'':`<button class="btn sm" data-act="pjoin" data-arg="${q.id}" type="button">Join</button>`}</div>`).join(''):`<p class="dknote">No open parties right now.</p>`);
@@ -7629,6 +7660,7 @@ function chDo(ch,t){
  if(t==='/help'){ chat('sy','','Commands: /help, /who, /me action. Messages go to the channel shown in the tabs above. Only real players are ever here.'); return true; }
  if(t==='/who'){ const l=onlinePlayers().map(x=>`${esc(x.n)} (${x.l})`); chat('sy','',l.length?`Online now: ${l.join(', ')}.`:MP.room?'No other adventurers are online right now. Use Invite to bring a friend.':'Chat is offline in this view.'); return true; }
  if(t.startsWith('/me ')){ chat('sy','',`${esc(S.name)} ${esc(t.slice(4))}`); return true; }
+ if(fbCfg()&&!inClaude()&&!mpReady()){ toast('Realm reconnecting: your message was not sent. Try again when online.',true); return false; }
  if(ch==='gd'){ if(!S.guild) return false; chat('gd',esc(S.name),esc(t)); mpSay('gd',t,chStore('gd',t)); return true; }
  if(ch==='pt'){ if(!PT) return false; chat('pt',esc(S.name),esc(t)); mpSay('pt',t,chStore('pt',t)); return true; }
  if(ch==='tr'){ chat('tr',esc(S.name),esc(t)); mpSay('tr',t,chStore('tr',t)); return true; }
@@ -10106,7 +10138,7 @@ function startGame(fresh){
   { const g2=Math.min(gap,5); wbTick(WB.on&&WB.joined?Math.min(gap,600):g2); mpTick(g2); }
   rendT+=gap; if(!pressing()&&(rendT>.45||dirty&&rendT>.2)){ rendT=0; if(dirty) renderAll(); else if(['dung','quest','prof','mkt','soc','lb','friends','pet','guild','evt','wiki','grp','wb'].includes(PAGE)&&!$('#pg-'+PAGE).matches(':hover')&&!(document.activeElement&&(document.activeElement.id==='gSearch'||document.activeElement.id==='gNote'||document.activeElement.id==='wikiQ'))){ renderPage(); } renderParty(); }
   updateBars();
-  $('#online').textContent=onlineCount(); { const od=$('#onDot'); if(od) od.classList.toggle('on',!!MP.room); const ob=$('#onBtn'); if(ob) ob.classList.toggle('on',!!MP.room); const fb=$('#frBadge'), nf=frOnline().length; if(fb){ fb.hidden=!nf; fb.textContent=nf; } }
+  $('#online').textContent=onlineCount(); { const od=$('#onDot'); if(od) od.classList.toggle('on',mpReady()); const ob=$('#onBtn'); if(ob) ob.classList.toggle('on',mpReady()); const fb=$('#frBadge'), nf=frOnline().length; if(fb){ fb.hidden=!nf; fb.textContent=nf; } }
  },100);
 }
 window.addEventListener('beforeunload',save);
@@ -10398,7 +10430,7 @@ function showSelect(){
   const c=CLS[h.cls]||CLS.warrior, ago=dur(Math.max(0,(Date.now()-(h.last||Date.now()))/1000)), on=i===SELSLOT, dv=isDevName(h.name), du=h.fac==='dusk';
   return `<div class="slotc hc pick${on?' on':''}" data-pick="${i}" role="radio" aria-checked="${on}" tabindex="0">${dv?'<span class="hcdev">DEV</span>':''}<div class="hcav ${du?'dusk':'dawn'}"><div class="hcface">${portraitSVG(h.cls,h.fac,h.lk,selLook(h))}</div><span class="hclv">LV ${h.lvl}</span>${ascBadge(h.legacy,22)}</div><h2 class="hcn${dv?' hcdv':''}">${esc(h.name)}</h2>${titleOf(h)?`<em class="hct">${esc(titleOf(h))}</em>`:''}<p class="hcc">${du?'Duskborn':'Dawnguard'} ${c.n}${h.legacy?` &middot; Legacy ${h.legacy}`:''}</p><p class="hcm">${ZONES[h.zone||0].n} &middot; ${ago} ago</p>${h.gname?`<p class="hcg">[${esc(h.gname)}]</p>`:''}<button class="sdel" data-del="${i}" type="button" aria-label="Delete ${esc(h.name)}">${confirmDel===i?'Confirm delete':'&#x2715;'}</button></div>`; }).join('');
  const sel=SLOTS[SELSLOT];
- el.innerHTML=`<div class="panel lgbox"><h3>Realm</h3><div class="lgrealm"><div><b class="lgrn">Ashgrove</b><span class="lgsub">${ACCT?'Signed in as '+esc(ACCT.e):'Not signed in'}</span></div><div class="lgrr"><span class="lgon">${MP.room?'<i></i>Online &middot; ':''}${onlineLabel()}</span><button class="btn sm" data-acct="1" type="button">Account</button></div></div><h3 class="lghh"><span>Your heroes&nbsp; ${SLOTS.filter(Boolean).length}/${NSLOT}</span>${SLOTS.every(Boolean)?'<small>Delete one to make room</small>':''}</h3><div class="slotg" role="radiogroup" aria-label="Choose a hero">${cards}</div>${sel?`<button class="btn entbtn" id="enterBtn" data-enter="${SELSLOT}" type="button">Enter World <small>as ${esc(sel.name)}, level ${sel.lvl}</small></button>`:''}${trashHTML()}</div>`;
+ el.innerHTML=`<div class="panel lgbox"><h3>Realm</h3><div class="lgrealm"><div><b class="lgrn">Ashgrove</b><span class="lgsub">${ACCT?'Signed in as '+esc(ACCT.e):'Not signed in'}</span></div><div class="lgrr"><span class="lgon">${mpReady()?'<i></i>Online &middot; ':''}${onlineLabel()}</span><button class="btn sm" data-acct="1" type="button">Account</button></div></div><h3 class="lghh"><span>Your heroes&nbsp; ${SLOTS.filter(Boolean).length}/${NSLOT}</span>${SLOTS.every(Boolean)?'<small>Delete one to make room</small>':''}</h3><div class="slotg" role="radiogroup" aria-label="Choose a hero">${cards}</div>${sel?`<button class="btn entbtn" id="enterBtn" data-enter="${SELSLOT}" type="button">Enter World <small>as ${esc(sel.name)}, level ${sel.lvl}</small></button>`:''}${trashHTML()}</div>`;
  if(!showSelect._rc){ showSelect._rc=1; recCheck().then(()=>{ showSelect._rc=0; if(RECOK&&$('#lgSelect')&&!$('#lgSelect').hidden&&!document.querySelector('[data-rest="rec-speck"]')) showSelect(); }); }
  const eb=$('#enterBtn'); if(eb) eb.focus({preventScroll:true});
 }
