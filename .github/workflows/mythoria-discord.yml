@@ -29,5 +29,5 @@ jobs:
         env:
           BEFORE_SHA: ${{ github.event.before }}
           RELEASE_MODE: ${{ github.event_name == 'push' && 'push' || inputs.announce_current && 'announce' || 'preview' }}
-          DISCORD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK }}
+          DISCORD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK || secrets.DISCORD_UPDATE_WEBHOOK }}
         run: node scripts/discord-release.cjs

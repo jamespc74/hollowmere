@@ -64,7 +64,7 @@ function payload(notes) {
   const title = ('Mythoria ' + notes.title.replace(/^Version\s+/i, 'v')).slice(0, 256);
   let description = notes.items.map(x => '• ' + x).join('\n\n');
   if (description.length > 3900) description = description.slice(0,3900) + '…';
-  return { allowed_mentions: { parse: [] }, embeds: [{ title, description, color: 0xd9a441, url: LIVE, footer: {text: 'Production release verified • Refresh the game to update.'} }] };
+  return { username: 'Mythoria Updates', allowed_mentions: { parse: [] }, embeds: [{ title, description, color: 0xd9a441, url: LIVE, footer: {text: 'Production release verified • Refresh the game to update.'} }] };
 }
 const hash = value => createHash('sha256').update(value).digest('hex');
 async function verifyLive(source, version) {
@@ -95,12 +95,24 @@ async function main() {
     if (build(previous) >= notes.version) { console.log('Build number unchanged or rolled back; not announcing.'); return; }
   } else if (mode !== 'preview' && mode !== 'announce') throw Error('Unknown release mode');
   if (!(await verifyLive(local, notes.version))) { console.log('A newer production build is live; not announcing this older release.'); return; }
-  if (mode === 'preview') { console.log('Verified live v' + notes.version + '; preview only. Webhook secret configured: ' + Boolean(process.env.DISCORD_UPDATES_WEBHOOK)); return; }
   const secret = process.env.DISCORD_UPDATES_WEBHOOK || '';
   if (!secret) throw Error('DISCORD_UPDATES_WEBHOOK is not configured');
   let url;
   try { url = new URL(secret); } catch { throw Error('Invalid Discord webhook secret'); }
   if (url.protocol !== 'https:' || !['discord.com','discordapp.com'].includes(url.hostname) || !/^\/api\/webhooks\/\d+\/[\w-]+$/.test(url.pathname) || url.username || url.password || url.port) throw Error('Webhook must be an official Discord webhook');
+  if (mode === 'preview') {
+    url.search = '';
+    url.hash = '';
+    let response, metadata;
+    try {
+      response = await fetch(url,{method:'GET',signal:AbortSignal.timeout(15000),redirect:'error'});
+      if (response.ok) metadata = await response.json();
+    } catch { throw Error('Discord webhook could not be verified'); }
+    if (!response.ok) throw Error('Discord rejected webhook verification (HTTP ' + response.status + ')');
+    if (metadata?.type !== 1 || typeof metadata.channel_id !== 'string') throw Error('Discord webhook does not identify an incoming channel webhook');
+    console.log('Verified live v' + notes.version + '; Discord webhook reachable and configured. Preview only; no message posted.');
+    return;
+  }
   url.search = 'wait=true';
   let response;
   try {
