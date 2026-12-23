@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=279;
+window.MYTHORIA_BUILD=280;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -1844,7 +1844,7 @@ header.top{background:transparent}
     <div class="ttl" id="lgTitle" aria-label="Mythoria"></div>
     <p class="lgtap" id="lgTap">Touch to begin</p>
     <div id="lgSelect" style="width:100%" hidden></div>
-    <p class="lgfoot">Realm Ashgrove &middot; Version 279</p>
+    <p class="lgfoot">Realm Ashgrove &middot; Version 280</p>
   </div>
 </div>
 
@@ -1962,7 +1962,7 @@ header.top{background:transparent}
     <div class="row srow"><div style="min-width:0"><b>Chat announcements</b><small class="kmut" style="display:block;font-size:.78rem">Messages in chat when players log in, guild members come online, or someone finds rare gear or reaches a milestone.</small></div><span style="display:flex;flex-direction:column;gap:4px"><label class="chk"><input type="checkbox" id="annLg" checked> Logins</label><label class="chk"><input type="checkbox" id="annDr" checked> Rare drops</label></span></div>
     </section>
     <p class="lead" id="menuMsg" style="margin:2px 0 0"></p>
-    <p class="kmut sver">Game version 279</p>
+    <p class="kmut sver">Game version 280</p>
   </div>
 </div>
 
@@ -2626,6 +2626,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23z',t:Date.UTC(2026,11,23,19,16),title:'Version 280: dungeon polish and early-game balance',body:['Dungeon cards now explain missing keys and clears before you queue. An unused key is returned when you cancel or leave the queue, or when you return after abandoning a queue. Keys are consumed when a run starts.','Hero copies now charge the discounted hiring fee correctly, and dismissing one refunds half of what you actually paid.','The Compendium now lists the correct Normal, Heroic and Mythic dungeon requirements.','First-life Emberfall elites have less health and less regeneration. Old Thistletusk deals slightly less damage to first-life rogues. Later zones, XP, PvP and dungeon combat tuning are unchanged.']},
  {id:'u2026-12-23y',t:Date.UTC(2026,11,23,20,40),title:'Version 279: hero creation on phones',body:['Creating a hero on iPhone: the Next and Begin the journey buttons now stay pinned to the bottom of the screen, and the hero preview is smaller so the choices fit.']},
 {id:'u2026-12-23x',t:Date.UTC(2026,11,23,20,20),title:'Version 278: Party in the PC sidebar',body:['On PC, Party now has its own entry in the left sidebar under Dungeons (it is also still the two-people icon in the top bar).']},
 {id:'u2026-12-23w',t:Date.UTC(2026,11,23,20,0),title:'Version 277: abilities in group runs, spectator eye, PC polish',body:['Group dungeons and raids now use your abilities: your mana, rage, energy or focus fills and drains as they fire, each ability adds a burst of damage, and healers heal the group with theirs. Before this, abilities sat idle in group runs and the resource bar froze.','You can see when your resource is spent: each ability shows a small \u201c\u221225 Mana\u201d as it fires and the bar pulses. An ability that is ready but waiting on resource is greyed out with a MANA (or RAGE, ENERGY, FOCUS) tag.','Warlocks regain mana a little faster, so Doom and Chaos Bolt fire more often.','\uD83D\uDC41\uFE0F When players spectate your group run, an eye with the number of watchers appears at the top of the run. Tap it to see who they are; you also get a note when someone starts watching.','PC: window titles line up with their content, the World Map shows the zone details beside the map, and the Hero page buttons match the rest of the game.']},
