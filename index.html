@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=280;
+window.MYTHORIA_BUILD=281;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -1844,7 +1844,7 @@ header.top{background:transparent}
     <div class="ttl" id="lgTitle" aria-label="Mythoria"></div>
     <p class="lgtap" id="lgTap">Touch to begin</p>
     <div id="lgSelect" style="width:100%" hidden></div>
-    <p class="lgfoot">Realm Ashgrove &middot; Version 280</p>
+    <p class="lgfoot">Realm Ashgrove &middot; Version 281</p>
   </div>
 </div>
 
@@ -1962,7 +1962,7 @@ header.top{background:transparent}
     <div class="row srow"><div style="min-width:0"><b>Chat announcements</b><small class="kmut" style="display:block;font-size:.78rem">Messages in chat when players log in, guild members come online, or someone finds rare gear or reaches a milestone.</small></div><span style="display:flex;flex-direction:column;gap:4px"><label class="chk"><input type="checkbox" id="annLg" checked> Logins</label><label class="chk"><input type="checkbox" id="annDr" checked> Rare drops</label></span></div>
     </section>
     <p class="lead" id="menuMsg" style="margin:2px 0 0"></p>
-    <p class="kmut sver">Game version 280</p>
+    <p class="kmut sver">Game version 281</p>
   </div>
 </div>
 
@@ -2626,6 +2626,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-reconnect-281',t:Date.UTC(2026,11,23,20,6),title:'Version 281: more reliable realm connection',body:['If the initial multiplayer connection fails, Mythoria now retries automatically instead of staying stuck in Solo mode. The status shows Connecting, Reconnecting or Offline as appropriate.','You can also reopen Account and tap Retry realm connection. Firebase sign-in retries are coordinated so they do not start duplicate sign-in requests. Existing character saves and multiplayer data are unchanged.']},
  {id:'u2026-12-23z',t:Date.UTC(2026,11,23,19,16),title:'Version 280: dungeon polish and early-game balance',body:['Dungeon cards now explain missing keys and clears before you queue. An unused key is returned when you cancel or leave the queue, or when you return after abandoning a queue. Keys are consumed when a run starts.','Hero copies now charge the discounted hiring fee correctly, and dismissing one refunds half of what you actually paid.','The Compendium now lists the correct Normal, Heroic and Mythic dungeon requirements.','First-life Emberfall elites have less health and less regeneration. Old Thistletusk deals slightly less damage to first-life rogues. Later zones, XP, PvP and dungeon combat tuning are unchanged.']},
  {id:'u2026-12-23y',t:Date.UTC(2026,11,23,20,40),title:'Version 279: hero creation on phones',body:['Creating a hero on iPhone: the Next and Begin the journey buttons now stay pinned to the bottom of the screen, and the hero preview is smaller so the choices fit.']},
 {id:'u2026-12-23x',t:Date.UTC(2026,11,23,20,20),title:'Version 278: Party in the PC sidebar',body:['On PC, Party now has its own entry in the left sidebar under Dungeons (it is also still the two-people icon in the top bar).']},
@@ -3506,11 +3507,12 @@ function acctRender(){
  const el=$('#acctBox'); if(!el) return; if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&!el.dataset.force) return;
  delete el.dataset.force; const pe=$('#acUser'), pp=$('#acPw'), keepE=pe?pe.value:'', keepP=pp?pp.value:'';
  const m=acctMsg?`<p class="small ${acctMsg[0]==='!'?'bad':'ok'}" role="status">${esc(acctMsg.replace(/^!/,''))}</p>`:'';
- if(ACCT){ el.innerHTML=`<h3>Account</h3><p style="margin:0">Signed in as <b>${esc(ACCT.n||ACCT.e)}</b></p><p class="small" style="margin-top:4px">${MP.room?'Connected to the shared realm &middot; '+esc(onlineCount()):'Not connected to the shared realm'}</p><p class="small">${!MP.db?'Cloud is unavailable in this view, so heroes are saved on this device only.':acctOK?'Your four heroes are synced to this account.':'Syncing your heroes to this account&hellip;'}</p>${m}<div class="row"><button class="btn sm" id="acSync" type="button">Sync now</button><button class="btn sm" id="acOut" type="button">Sign out</button></div>`; return; }
+ const retry=!MP.room&&fbCfg()&&!inClaude()?'<button class="btn sm" id="acRetry" type="button">Retry realm connection</button>':'';
+ if(ACCT){ el.innerHTML=`<h3>Account</h3><p style="margin:0">Signed in as <b>${esc(ACCT.n||ACCT.e)}</b></p><p class="small" style="margin-top:4px">${MP.room?'Connected to the shared realm &middot; '+esc(onlineCount()):'Not connected to the shared realm'}</p><p class="small">${!MP.db?'Cloud is unavailable in this view, so heroes are saved on this device only.':acctOK?'Your four heroes are synced to this account.':'Syncing your heroes to this account&hellip;'}</p>${m}<div class="row"><button class="btn sm" id="acSync" type="button">Sync now</button>${retry}<button class="btn sm" id="acOut" type="button">Sign out</button></div>`; return; }
  el.innerHTML=`<h3>Account</h3><p class="small" style="margin-top:0">Create an account with a username and passcode to keep your heroes on any device. Sign in with the same username and passcode anywhere.</p>
  <label for="acUser">Username (3 to 16 letters, numbers or _)</label><input id="acUser" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. shadowblade" maxlength="120">
  <label for="acPw">Passcode (6 or more characters)</label><input id="acPw" type="password" autocomplete="current-password" maxlength="100">
- <div class="row"><button class="btn" id="acNew" type="button">Create account</button><button class="btn" id="acIn" type="button">Sign in</button></div>${m}
+ <div class="row"><button class="btn" id="acNew" type="button">Create account</button><button class="btn" id="acIn" type="button">Sign in</button>${retry}</div>${m}
  <p class="small">Your heroes are encrypted with your passcode before they leave this device. There is no passcode reset, so a forgotten passcode cannot be recovered. A longer passcode is safer.</p>`;
  $('#acUser').value=keepE; $('#acPw').value=keepP;
 }
@@ -3520,7 +3522,7 @@ async function acctGo(create){
  if(legacy&&create) return say('!Usernames can only use letters, numbers and _.');
  if(!legacy&&!UNAME.test(uname)) return say('!Usernames are 3 to 16 letters, numbers or _.');
  if(pw.length<(legacy?8:6)) return say(legacy?'!Wrong passcode.':'!Use a passcode with at least 6 characters.');
- try{ await Promise.race([mpStart(),new Promise(r=>setTimeout(r,5000))]); }catch(e){}
+ try{ await Promise.race([mpStart(true),new Promise(r=>setTimeout(r,5000))]); }catch(e){}
  if(!MP.db) return say(inClaude()?'!Accounts need the shared realm connection. Open the shared link while signed in to claude.ai, then try again.':'!Accounts need the online realm, which is not connected right now. Try again in a moment.');
  if(!window.crypto||!crypto.subtle) return say('!This browser cannot encrypt saves, so accounts are unavailable.');
  const btns=['#acNew','#acIn'].map(x=>$(x)); btns.forEach(b=>b&&(b.disabled=true)); acctMsg=''; $('#acctBox').querySelector('.row').insertAdjacentHTML('afterend','<p class="small" id="acWait">Working&hellip;</p>');
@@ -3542,6 +3544,7 @@ async function acctGo(create){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('#acctBox button'); if(!b) return;
  if(b.id==='acNew') acctGo(true); else if(b.id==='acIn') acctGo(false);
+ else if(b.id==='acRetry'){ mpStart(true).then(()=>{ acctRender(); mpRefreshStatus(); }); }
  else if(b.id==='acSync'){ acctMsg=''; acctDirty=true; acctPush(true); }
  else if(b.id==='acOut'){ ACCT=null; acctOK=false; acctSave(); acctMsg='Signed out. Your heroes stay on this device.'; $('#acctBox').dataset.force='1'; acctRender(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.target.id==='acUser'||e.target.id==='acPw')){ e.preventDefault(); acctGo(false); } });
@@ -6471,7 +6474,9 @@ const isCls=c=>typeof c==='string'&&Object.prototype.hasOwnProperty.call(CLS,c);
 const cid=()=>MP.uid?MP.uid+'-'+SLOT:'me';
 const MP={p:null,db:null,room:null,uid:null,peers:[],onl:new Set(),players:{},guilds:{},pready:false,gready:false,ver:0,gr:null,grId:'',myPeer:'',lastP:'',lastD:'',pt:99,busy:false,werr:'',warned:false};
 function onlinePlayers(){ return MP.peers.filter(x=>!x.isMe&&peerOn(x)).map(x=>({peer:x.peer,n:pstr(x.presence.n,14),l:pnum(x.presence.l,1,99),c:isCls(x.presence.c)?x.presence.c:'warrior'})); }
-function onlineLabel(){ return MP.room?`${Math.max(1,MP.peers.length)} adventurer${MP.peers.length===1?'':'s'} online`:'solo, not connected'; }
+function onlineLabel(){ return MP.room?`${Math.max(1,MP.peers.length)} adventurer${MP.peers.length===1?'':'s'} online`:mpConnectionLabel(); }
+function mpConnectionLabel(){ if(!fbCfg()||inClaude()) return 'Solo'; if(navigator.onLine===false) return 'Offline'; return MP.retryCount?'Reconnecting…':'Connecting…'; }
+function mpRefreshStatus(){ const el=$('#lgSelect .lgon'); if(el&&!MP.room) el.textContent=mpConnectionLabel(); const b=$('#online'); if(b) b.textContent=onlineCount(); }
 /* ---------- friends: a personal list of heroes (names are unique across the realm) ---------- */
 const FRMAX=50; let FRT='friends', FRON=null;
 const frList=()=>{ if(!S) return []; if(!Array.isArray(S.friends)) S.friends=[]; return S.friends; };
@@ -6521,12 +6526,26 @@ const peerHere=x=>!!(x&&x.presence&&typeof x.presence.n==='string'&&x.presence.n
 const peerOn=x=>!!(x&&x.presence&&typeof x.presence.n==='string'&&x.presence.n&&x.presence.ac===1&&typeof x.presence.at==='number'&&Math.floor(Date.now()/60000)-x.presence.at<=2);
 setInterval(()=>{ try{ if(!document.hidden) mpPresence(true); }catch(e){} },30000);
 document.addEventListener('visibilitychange',()=>{ try{ mpPresence(true); }catch(e){} });
-function onlineCount(){ if(!MP.room) return 'Solo'; const n=MP.peers.filter(x=>!x.isMe&&peerOn(x)).length+1; return `${n} online`; }
+function onlineCount(){ if(!MP.room) return mpConnectionLabel(); const n=MP.peers.filter(x=>!x.isMe&&peerOn(x)).length+1; return `${n} online`; }
 /* ---------- Firebase backend (used only when the game runs outside claude.ai, e.g. on Netlify) ---------- */
 const FBV='10.12.2';
 const fbCfg=()=>{ const c=window.MYTHORIA_FIREBASE; return c&&typeof c==='object'&&c.apiKey&&c.projectId?c:null; };
 const inClaude=()=>typeof claude!=='undefined'&&claude&&typeof claude.use==='function';
-function fbLoad(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('load '+src)); document.head.appendChild(s); }); }
+/* Reuse SDK scripts that loaded successfully; failed or stalled requests can be retried. */
+const FBSCRIPTS=new Map();
+function fbLoad(src){ if(FBSCRIPTS.has(src)) return FBSCRIPTS.get(src);
+ const p=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src;
+  let done=false,timer; const finish=err=>{ if(done) return; done=true; clearTimeout(timer); s.onload=s.onerror=null; if(err){ s.remove(); no(err); } else ok(); };
+  s.onload=()=>finish(); s.onerror=()=>finish(new Error('load '+src)); timer=setTimeout(()=>finish(new Error('timeout loading Firebase SDK')),15000); document.head.appendChild(s); });
+ FBSCRIPTS.set(src,p); p.catch(()=>{ if(FBSCRIPTS.get(src)===p) FBSCRIPTS.delete(src); }); return p;
+}
+let FBLOGIN=null;
+function fbUser(auth){ if(auth.currentUser) return Promise.resolve(auth.currentUser);
+ if(!FBLOGIN){ let started=false, un=()=>{}; const p=new Promise((ok,no)=>{
+   un=auth.onAuthStateChanged(u=>{ if(u){ un(); ok(u); } else if(!started){ started=true; auth.signInAnonymously().then(r=>{ un(); ok(r.user); },e=>{ un(); no(e); }); } },e=>{ un(); no(e); });
+  }); FBLOGIN=p; p.then(()=>{if(FBLOGIN===p) FBLOGIN=null;},()=>{if(FBLOGIN===p) FBLOGIN=null;}); }
+ const p=FBLOGIN; return new Promise((ok,no)=>{ const t=setTimeout(()=>no(new Error('Firebase sign-in timed out')),20000); p.then(u=>{clearTimeout(t);ok(u);},e=>{clearTimeout(t);no(e);}); });
+}
 /* anonymous play data (Netlify build only): level-ups, clears and screens opened, never names or chat. Players can switch it off in Settings */
 let FBAN=null; const anOn=()=>{ try{ return localStorage.getItem('mythoria.an')!=='0'; }catch(e){ return true; } };
 async function anInit(cfg){ if(FBAN||!cfg||!cfg.measurementId||!anOn()) return; try{ await fbLoad(`https://cdn.jsdelivr.net/npm/firebase@${FBV}/firebase-analytics-compat.js`); FBAN=window.firebase.analytics(); }catch(e){} }
@@ -6539,7 +6558,7 @@ async function fbInit(){
  await Promise.all(['firebase-auth-compat.js','firebase-firestore-compat.js','firebase-database-compat.js'].map(f=>fbLoad(base+f)));
  const fb=window.firebase; if(!cfg.databaseURL) cfg.databaseURL=`https://${cfg.projectId}-default-rtdb.firebaseio.com`; const app=fb.apps.length?fb.app():fb.initializeApp(cfg); anInit(cfg);
  const auth=app.auth(); FBAUTH=auth; try{ await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL); }catch(e){}
- const user=await new Promise((ok,no)=>{ const un=auth.onAuthStateChanged(u=>{ if(u){ un(); ok(u); } }); if(!auth.currentUser) auth.signInAnonymously().catch(no); });
+ const user=await fbUser(auth);
  const uid=user.uid, db=app.firestore(), rt=app.database(); try{ db.settings({ignoreUndefinedProperties:true,merge:true}); }catch(e){}
  let off=0; try{ rt.ref('.info/serverTimeOffset').on('value',s=>{ off=s.val()||0; }); }catch(e){}
  try{ await new Promise(r=>{ let ok=false; const f=()=>{ if(!ok){ ok=true; r(); } }; rt.ref('.info/serverTimeOffset').once('value',s=>{ off=s.val()||0; f(); }); setTimeout(f,2500); }); }catch(e){}
@@ -6573,22 +6592,34 @@ async function fbInit(){
  const userNs={ id:async()=>uid, me:async()=>({id:uid,email:auth.currentUser&&auth.currentUser.email||null}) };
  return {user:userNs,room,db,fb:true};
 }
-function mpStart(){
+function mpStart(force=false){
  if(MP.p) return MP.p;
- MP.p=(async()=>{
+ const hosted=!!fbCfg()&&!inClaude(), recovering=!!MP.retryCount;
+ if(hosted&&(navigator.onLine===false||(!force&&Date.now()<(MP.retryAt||0)))) return Promise.resolve();
+ const p=(async()=>{
   let u,r,d;
   if(inClaude()){ const g=async n=>{ try{ return await claude.use(n); }catch(e){ return null; } }; [u,r,d]=await Promise.all([g('user'),g('room'),g('db')]); }
-  else if(fbCfg()){ let f=null; try{ f=await fbInit(); }catch(e){ console.warn('Firebase connection failed',e); MP.fbErr=String(e&&e.message||e); } if(!f) return; u=f.user; r=f.room; d=f.db; MP.fb=true; }
+  else if(hosted){ const f=await fbInit(); if(!f) throw new Error('Firebase unavailable'); u=f.user; r=f.room; d=f.db; MP.fb=true; }
   else return;
-  MP.user=u||null;
-  try{ if(u&&u.id) MP.uid=(await u.id())||null; }catch(e){}
-  MP.room=r||null; MP.db=d||null;
+  let uid=null; try{ if(u&&u.id) uid=(await u.id())||null; }catch(e){}
+  if(hosted&&(!r||!d||!uid)) throw new Error('Incomplete realm connection');
+  MP.user=u||null; MP.uid=uid; MP.room=r||null; MP.db=d||null;
   if(MP.room) mpRoom();
   if(MP.db&&MP.uid) mpDb();
-  dirty=true; mpPresence();
- })().catch(()=>{});
- return MP.p;
+  MP.retryCount=0; MP.retryAt=0; MP.fbErr=''; dirty=true; mpPresence();
+  if(hosted&&recovering){ try{ cloudPull(); if(ACCT&&MP.db) acctPull(); if(entered){ MP.pt=99; mpGuildRoom(); mpPartyRoom(); chat('sy','','Reconnected to the shared realm.'); } }catch(e){} }
+  if(MP.room){ try{ refreshSelect(); acctRender(); }catch(e){} }
+  mpRefreshStatus();
+ })().catch(e=>{
+  if(hosted&&!MP.room){ console.warn('Firebase connection failed',e); MP.fbErr=String(e&&e.message||e); MP.retryCount=(MP.retryCount||0)+1; MP.retryAt=Date.now()+Math.min(60000,5000*Math.pow(2,Math.min(4,MP.retryCount-1))); dirty=true; mpRefreshStatus(); }
+ }).finally(()=>{ if(hosted&&!MP.room&&MP.p===p) MP.p=null; });
+ MP.p=p; return p;
 }
+/* A failed first attempt must not lock a player into solo mode for the entire session. */
+function mpRetry(force=false){ if(!MP.room&&!MP.p&&!document.hidden&&fbCfg()&&!inClaude()&&navigator.onLine!==false) return mpStart(force); return Promise.resolve(); }
+setInterval(()=>mpRetry(),5000);
+window.addEventListener('online',()=>mpRetry(true));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) mpRetry(); });
 function mpRoom(){
  const r=MP.room;
  try{ r.onPeers(ch=>{
@@ -10281,7 +10312,7 @@ function showSelect(){
   const c=CLS[h.cls]||CLS.warrior, ago=dur(Math.max(0,(Date.now()-(h.last||Date.now()))/1000)), on=i===SELSLOT, dv=isDevName(h.name), du=h.fac==='dusk';
   return `<div class="slotc hc pick${on?' on':''}" data-pick="${i}" role="radio" aria-checked="${on}" tabindex="0">${dv?'<span class="hcdev">DEV</span>':''}<div class="hcav ${du?'dusk':'dawn'}"><div class="hcface">${portraitSVG(h.cls,h.fac,h.lk,selLook(h))}</div><span class="hclv">LV ${h.lvl}</span>${ascBadge(h.legacy,22)}</div><h2 class="hcn${dv?' hcdv':''}">${esc(h.name)}</h2>${titleOf(h)?`<em class="hct">${esc(titleOf(h))}</em>`:''}<p class="hcc">${du?'Duskborn':'Dawnguard'} ${c.n}${h.legacy?` &middot; Legacy ${h.legacy}`:''}</p><p class="hcm">${ZONES[h.zone||0].n} &middot; ${ago} ago</p>${h.gname?`<p class="hcg">[${esc(h.gname)}]</p>`:''}<button class="sdel" data-del="${i}" type="button" aria-label="Delete ${esc(h.name)}">${confirmDel===i?'Confirm delete':'&#x2715;'}</button></div>`; }).join('');
  const sel=SLOTS[SELSLOT];
- el.innerHTML=`<div class="panel lgbox"><h3>Realm</h3><div class="lgrealm"><div><b class="lgrn">Ashgrove</b><span class="lgsub">${ACCT?'Signed in as '+esc(ACCT.e):'Not signed in'}</span></div><div class="lgrr"><span class="lgon"><i></i>Online &middot; ${onlineLabel()}</span><button class="btn sm" data-acct="1" type="button">Account</button></div></div><h3 class="lghh"><span>Your heroes&nbsp; ${SLOTS.filter(Boolean).length}/${NSLOT}</span>${SLOTS.every(Boolean)?'<small>Delete one to make room</small>':''}</h3><div class="slotg" role="radiogroup" aria-label="Choose a hero">${cards}</div>${sel?`<button class="btn entbtn" id="enterBtn" data-enter="${SELSLOT}" type="button">Enter World <small>as ${esc(sel.name)}, level ${sel.lvl}</small></button>`:''}${trashHTML()}</div>`;
+ el.innerHTML=`<div class="panel lgbox"><h3>Realm</h3><div class="lgrealm"><div><b class="lgrn">Ashgrove</b><span class="lgsub">${ACCT?'Signed in as '+esc(ACCT.e):'Not signed in'}</span></div><div class="lgrr"><span class="lgon">${MP.room?'<i></i>Online &middot; ':''}${onlineLabel()}</span><button class="btn sm" data-acct="1" type="button">Account</button></div></div><h3 class="lghh"><span>Your heroes&nbsp; ${SLOTS.filter(Boolean).length}/${NSLOT}</span>${SLOTS.every(Boolean)?'<small>Delete one to make room</small>':''}</h3><div class="slotg" role="radiogroup" aria-label="Choose a hero">${cards}</div>${sel?`<button class="btn entbtn" id="enterBtn" data-enter="${SELSLOT}" type="button">Enter World <small>as ${esc(sel.name)}, level ${sel.lvl}</small></button>`:''}${trashHTML()}</div>`;
  if(!showSelect._rc){ showSelect._rc=1; recCheck().then(()=>{ showSelect._rc=0; if(RECOK&&$('#lgSelect')&&!$('#lgSelect').hidden&&!document.querySelector('[data-rest="rec-speck"]')) showSelect(); }); }
  const eb=$('#enterBtn'); if(eb) eb.focus({preventScroll:true});
 }
