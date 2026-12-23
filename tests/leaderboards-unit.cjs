@@ -10,7 +10,7 @@ let S={name:'Test Hero',lvl:25,cls:'warrior',race:'human',gear:{a:{power:200,vit
 const MP={uid:'test',db:{},pver:{},praw:{}},window={MYTHORIA_SCORES:'https://invalid.local'};
 const gateRef=()=>({dps:10000}),pnum=(v,a,b)=>typeof v==='number'&&Number.isFinite(v)?Math.max(a,Math.min(b,v)):a,esc=String,fmt=String,titleOf=()=>'',ksRating=c=>c?.r||0,ksBest=c=>c?.kb||0,profTotal=c=>c?.pr||4;
 const subRankM=()=>1,fbx=k=>boost*(k==='crit'?.05:.1),raMul=()=>1,zrDmg=()=>1+boost*.2,styleMul=()=>({d:1,h:1}),subM=()=>0,mealP=()=>boost*.15,petB=()=>0,mastery=()=>0,elxMul=()=>1+boost*.15,glv=()=>0,gR=()=>0,wbtM=()=>0,partyFx=()=>({dmg:boost*.3,hp:0,crit:boost*.1}),zoneEl=()=>boost?'shadow':'nature',hzf=()=>1,wx=()=>({critp:boost*.1});
-const RETIRED=[],specParse=()=>null,pname=String,isCls=c=>c==='warrior',lkOk=()=>null,gearParse=()=>null,pstr=(v,n)=>String(v||'').slice(0,n),PAGE='lb',dirty=false,rlHit=()=>{};
+let entered=true; const document={hidden:false},navigator={onLine:true}; const RETIRED=[],specParse=()=>null,pname=String,isCls=c=>c==='warrior',lkOk=()=>null,gearParse=()=>null,pstr=(v,n)=>String(v||'').slice(0,n),rlHit=()=>{}; let dirty=false,PAGE='lb';
 `;
 const src=setup+take('function stats(unbuffed=false)','const score=')+take('const LBX=','function hrsHTML')+take("let LBDM='sheet'","/* timed Mythic+ key")+take('const DPSL=[]','/* combat food:')+take('function plParse','/* live leaderboards:')+take("const LBF=","function mpDb(){")+`
 const results={};
@@ -25,11 +25,11 @@ LBT='fish';MP.lbt.fish={a:mk('Same Angler',1,1,{fl:50,fb:20}),b:mk('Same Angler'
 const v={lt:1000,c:[{n:'Old Save',c:'warrior',l:130,dv:3,dp:80,sd:99999,kb:5}],lvh:{0:{dp:80,r:0,fl:100001,pr:4}}};let o={};lbVer('test',v,o);results.ascended=o['test-0'].l===130;results.noUncheckedSheet=o['test-0'].sd===0;
 o={};lbChecked('sheet','test',{lt:1000,c:v.c,lsd:100,lsdi:0},o);results.legacyOnly=o['test-0'].sd===100&&o['test-0'].dp===0;
 results.fishAscended=lbOk(mk('Ascended Catch',0,0,{fl:50,fb:115.3}),'fish')&&!lbOk(mk('Impossible Catch',0,0,{fl:50,fb:116.1}),'fish');
-const q=[];lbListen({collection(){return{orderBy(key){q.push(key);return{limit(){return{onSnapshot(){}}}}}}}});results.queries=q.join(',')==='ldp,lsd,lr,lfl,lpr';
+
 S.dpsBest=0;dpsReset();GCLK=29;DPSL.push([0,3000]);dpsBestTrack();results.noEarlyBurst=S.dpsBest===0;GCLK=30;dpsBestTrack();results.fixedWindow=S.dpsBest===100;dpsReset();S.dpsBest=0;GCLK=30;dpsBestTrack();results.noCrossHero=S.dpsBest===0;
 const sig=lbSig();SLOTS[1]={...S,name:'Second Hero'};results.slotChanges=sig!==lbSig();
-(async()=>{MP.scoreSig=lbSig();MP.scoreUid=MP.uid;SC.t=0;FBAUTH={currentUser:{uid:'test',getIdToken:async()=> 'fake'}};
+(async()=>{const q=[],db={collection:()=>({orderBy:key=>({limit:()=>({get:async()=>{q.push(key);return {docs:[]}}})})})};PAGE='adv';await lbLoad(db,'sheet');const idle=q.length===0;PAGE='lb';await lbLoad(db,'sheet');await lbLoad(db,'sheet');await lbLoad(db,'dmg');await lbLoad(db,'ks');await lbLoad(db,'fish');await lbLoad(db,'prof');results.queries=idle&&q.join(',')==='lsd,ldp,lr,lfl,lpr';MP.scoreSig=lbSig();MP.scoreUid=MP.uid;SC.t=0;FBAUTH={currentUser:{uid:'test',getIdToken:async()=> 'fake'}};
 let calls=0;fetch=async()=>{calls++;return{ok:calls>1,status:calls===1?503:200,json:async()=>({heroes:{},rejected:[]})}};
-await scReport();const first=SC.err;SC.t=0;await scReport();await scReport();results.retries=calls===2&&first.includes('503')&&!SC.err&&SC.sig===MP.scoreSig;return results;})()
+await scReport();const first=SC.err;await scReport();const cooldown=calls===1;SC.nextAt=0;await scReport();await scReport();results.retries=cooldown&&calls===2&&first.includes('temporarily unavailable')&&!SC.err&&SC.sig===MP.scoreSig;return results;})()
 `;
-(async()=>{const result=await vm.runInNewContext(src,{fetch:null,console});console.log(JSON.stringify(result,null,2));for(const [k,v] of Object.entries(result))assert.equal(v,true,k);})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const result=await vm.runInNewContext(src,{fetch:null,console,AbortController,setTimeout,clearTimeout});console.log(JSON.stringify(result,null,2));for(const [k,v] of Object.entries(result))assert.equal(v,true,k);})().catch(e=>{console.error(e);process.exitCode=1});
