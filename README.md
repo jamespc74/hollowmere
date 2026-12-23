@@ -2,6 +2,8 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Netlify.
 
-Current version: 280
+Current version: 281
 
-Deployed automatically to https://mythoria-idle.netlify.app from the `main` branch.
+Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
+
+Legacy Netlify address: https://mythoria-idle.netlify.app (older build; retain it for local-save migration).
