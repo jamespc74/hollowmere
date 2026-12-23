@@ -1,0 +1,33 @@
+name: Mythoria Discord Updates
+on:
+  push:
+    branches: [main]
+    paths: [index.html, .github/workflows/mythoria-discord.yml, scripts/discord-release.cjs]
+  workflow_dispatch:
+    inputs:
+      announce_current:
+        description: "Post the current live release (only if it has not already been announced)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: mythoria-discord-updates
+  cancel-in-progress: false
+jobs:
+  announce:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify production and announce the release
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          RELEASE_MODE: ${{ github.event_name == 'push' && 'push' || inputs.announce_current && 'announce' || 'preview' }}
+          DISCORD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_UPDATES_WEBHOOK }}
+        run: node scripts/discord-release.cjs
