@@ -2222,6 +2222,49 @@ header.top{background:transparent}
 #heroBody .wp-cscr .cs-id .cs-crest{display:none!important}
 #heroBody .wp-cscr .cs-id{width:100%;padding:4px 3px;min-height:42px;align-items:center}
 #heroBody .wp-cscr .cs-id>div{flex:1;min-width:0}
+
+/* Final compact character header: occasional controls grouped in one disclosure. */
+#heroBody .wp-cscr .cs-top{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:10px 11px;
+}
+#heroBody .wp-cscr .cs-id{width:auto;min-width:0;max-width:100%;padding:3px 0;margin:0}
+#heroBody .wp-cscr .wp-hero-options{min-width:0;align-self:center;justify-self:end;margin:0}
+#heroBody .wp-cscr .wp-hero-options summary{
+ list-style:none;cursor:pointer;padding:9px 10px;border:1px solid var(--line);border-radius:12px;
+ background:linear-gradient(180deg,var(--panel2),var(--bg));color:var(--fg);font-size:.74rem;font-weight:700;
+ white-space:nowrap;display:flex;align-items:center;gap:5px;justify-content:center;min-height:35px;
+}
+#heroBody .wp-cscr .wp-hero-options summary::-webkit-details-marker{display:none}
+#heroBody .wp-cscr .wp-hero-options[open] .wp-options-chevron{transform:rotate(180deg)}
+#heroBody .wp-cscr .cs-top:has(.wp-hero-options[open]){grid-template-columns:1fr}
+#heroBody .wp-cscr .wp-hero-options[open]{grid-column:1/-1;justify-self:stretch}
+#heroBody .wp-cscr .wp-options-body{
+ display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:13px;
+ margin-top:7px;padding:8px;background:var(--bg);box-shadow:inset 0 0 0 1px #0a141b;
+}
+#heroBody .wp-cscr .wp-options-body .cs-tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0;width:100%}
+#heroBody .wp-cscr .wp-options-body .cs-tb .btn{min-height:37px}
+#heroBody .wp-cscr .wp-options-body .hfold{margin:0!important;border-radius:10px!important}
+#heroBody .wp-cscr .wp-options-body .hfold summary{display:block;white-space:normal;text-align:left;font-size:.78rem;border:0;background:none}
+#heroBody .wp-cscr .wp-options-body .hfold summary small{display:block;margin-top:3px;white-space:normal}
+#heroBody .wp-cscr .wp-option-display{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--mute);font-size:.72rem;padding:3px}
+#heroBody .wp-cscr .wp-option-display .wp-visibility{display:flex;align-items:center;gap:5px}
+#heroBody .wp-cscr .wp-stance-label{font-size:.63rem;letter-spacing:0;text-transform:none;color:var(--mute);font-weight:600}
+#heroBody .wp-cscr .wp-stage-heading{min-height:33px}
+@media(max-width:600px){
+ #heroBody .wp-cscr .cs-top{padding:10px 10px 8px;gap:6px}
+ #heroBody .wp-cscr .cs-stage:has(.wp-mid){margin-top:6px}
+ #heroBody .wp-cscr .wp-stage-heading{padding:4px 8px}
+}
+@media(max-width:360px){
+ #heroBody .wp-cscr .wp-hero-options summary{font-size:.66rem;padding:7px 8px}
+}
+
+/* Reuse the vertical space recovered by the closed hero-options disclosure. */
+@media(min-height:701px) and (max-width:600px){
+ #heroBody .wp-cscr:has(.wp-hero-options:not([open])) .cs-mid.wp-mid .wp-doll{max-height:40dvh}
+ #heroBody .wp-cscr:has(.wp-hero-options:not([open])) .cs-stage .ct{width:clamp(50px,16vw,70px)}
+}
 </style>
 
 <header class="top">
@@ -9789,8 +9832,10 @@ function heroHTML(){
   return `<div class="csx${cls}"${g?` title="${l}: ${fmt(Math.round(P[k]-g))} base + ${fmt(Math.round(g))} from gear"`:''}><small>${l}</small><b class="num">${v}</b>${g>=1?`<span class="csg">+${fmt(Math.round(g))} gear</span>`:''}${tag}</div>`; };
  return `<section class="cscr ${wp?'wp-cscr':''} ${S.fac==='dusk'?'dusk':''}" ${wp?'style="--wp-bg:url('+wpUrl(WARRIOR_PAPER.characterBackground||Z1ART.background)+')"':''}>
   <div class="cs-top"><div class="cs-id"><span class="cs-crest hfw${isFounder()?' fdf':''}">${frameSVG(S.lvl,myTier(),S.fac)}${crestSVG({name:S.name,cls:S.cls,fac:S.fac,lvl:S.lvl})}${ascBadge(S.legacy,30)}</span><div style="min-width:0"><b>${esc(S.name)}</b>${titleOf()?`<em class="ttlx">${esc(titleOf())}</em>`:''}<span>Level ${S.lvl} ${RACES[S.race]?RACES[S.race].n+' ':''}${subOf()?`<b style="color:${subOf()[4]}">${subOf()[1]}</b> `:''}${c.n}${S.gname?` <span class="gtag">[${esc(S.gname)}]</span>`:''}${S.legacy?` &middot; Ascension ${S.legacy}`:''}${ksRating()?` &middot; Rating ${fmt(ksRating())}`:''}</span></div></div>
-   <div class="cs-tb"><button class="btn sm cs-sub${S.lvl>=SUB_LVL&&!S.sub?' hot':''}" data-act="subopen" type="button" style="${subOf()?`--sc:${subOf()[4]}`:''}">${subOf()?subOf()[5]+' '+subOf()[1]:S.lvl>=SUB_LVL?'Choose subclass':'Subclass (Lv '+SUB_LVL+')'}</button>${wp?'':`<button class="btn sm cs-v${(S.vis||{}).helm===false?' off':''}" data-act="vis" data-arg="helm" type="button" aria-pressed="${(S.vis||{}).helm!==false}" title="Show or hide helmet">Helm</button><button class="btn sm cs-v${(S.vis||{}).armor===false?' off':''}" data-act="vis" data-arg="armor" type="button" aria-pressed="${(S.vis||{}).armor!==false}" title="Show or hide armor">Armor</button>`}${S.lvl>=CAP?`<button class="btn sm hot" data-act="page" data-arg="asc" type="button">${szLabel()}</button>`:''}<button class="btn sm" data-act="rsjournal" type="button" title="What other players did with your hero copy">&#x1F4D6; Journal${(()=>{ const n=rsList().filter(e=>e.k==='h'&&e.w&&Date.now()-e.t<7*864e5).length; return n?` (${n})`:''; })()}</button><button class="btn sm" data-act="heroes" type="button">Switch hero</button></div></div><details class="fold hfold" data-k="hero:rs"${detO('hero:rs')}><summary><b>Race${STYLES[S.cls]?' &amp; combat style':''}</b><small>${RACES[S.race]?RACES[S.race].n:'No race'}${STYLES[S.cls]?' &middot; '+(STYLES[S.cls].o.find(o=>o[0]===styleCur())||['','',''])[2]:''}${S.lvl>=CAP?' &middot; '+szLabel():''}</small></summary>${raceCard()}${styleCard()}</details>
-  <div class="cs-stage">${wp?`<div class="wp-stage-heading"><b>Equipment</b><div class="wp-visibility"><button class="btn sm cs-v${(S.vis||{}).helm===false?' off':''}" data-act="vis" data-arg="helm" type="button" aria-pressed="${(S.vis||{}).helm!==false}" title="Show or hide helmet">Helm</button><button class="btn sm cs-v${(S.vis||{}).armor===false?' off':''}" data-act="vis" data-arg="armor" type="button" aria-pressed="${(S.vis||{}).armor!==false}" title="Show or hide armor">Armor</button></div></div>`:''}<div class="cs-col">${tile('head')}${tile('chest')}${tile('legs')}</div>
+   ${wp?`<details class="wp-hero-options" data-k="hero:options"${detO('hero:options')}><summary aria-label="Hero options">Hero options <span class="wp-options-chevron" aria-hidden="true">▾</span></summary><div class="wp-options-body">`:''}
+   <div class="cs-tb"><button class="btn sm cs-sub${S.lvl>=SUB_LVL&&!S.sub?' hot':''}" data-act="subopen" type="button" style="${subOf()?`--sc:${subOf()[4]}`:''}">${subOf()?subOf()[5]+' '+subOf()[1]:S.lvl>=SUB_LVL?'Choose subclass':'Subclass (Lv '+SUB_LVL+')'}</button>${wp?'':`<button class="btn sm cs-v${(S.vis||{}).helm===false?' off':''}" data-act="vis" data-arg="helm" type="button" aria-pressed="${(S.vis||{}).helm!==false}" title="Show or hide helmet">Helm</button><button class="btn sm cs-v${(S.vis||{}).armor===false?' off':''}" data-act="vis" data-arg="armor" type="button" aria-pressed="${(S.vis||{}).armor!==false}" title="Show or hide armor">Armor</button>`}${S.lvl>=CAP?`<button class="btn sm hot" data-act="page" data-arg="asc" type="button">${szLabel()}</button>`:''}<button class="btn sm" data-act="rsjournal" type="button" title="What other players did with your hero copy">&#x1F4D6; Journal${(()=>{ const n=rsList().filter(e=>e.k==='h'&&e.w&&Date.now()-e.t<7*864e5).length; return n?` (${n})`:''; })()}</button><button class="btn sm" data-act="heroes" type="button">Switch hero</button></div>${wp?'':'</div>'}<details class="fold hfold" data-k="hero:rs"${detO('hero:rs')}><summary><b>Race${STYLES[S.cls]?' &amp; combat style':''}</b><small>${RACES[S.race]?RACES[S.race].n:'No race'}${STYLES[S.cls]?' &middot; '+(STYLES[S.cls].o.find(o=>o[0]===styleCur())||['','',''])[2]:''}${S.lvl>=CAP?' &middot; '+szLabel():''}</small></summary>${raceCard()}${styleCard()}</details>
+${wp?`<div class="wp-option-display"><span>Display armor</span><div class="wp-visibility"><button class="btn sm cs-v${(S.vis||{}).helm===false?' off':''}" data-act="vis" data-arg="helm" type="button" aria-pressed="${(S.vis||{}).helm!==false}" title="Show or hide helmet">Helm</button><button class="btn sm cs-v${(S.vis||{}).armor===false?' off':''}" data-act="vis" data-arg="armor" type="button" aria-pressed="${(S.vis||{}).armor!==false}" title="Show or hide armor">Armor</button></div></div></div></details></div>`:''}
+  <div class="cs-stage">${wp?`<div class="wp-stage-heading"><b>Equipment</b><span class="wp-stance-label">${STYLES[S.cls]?(STYLES[S.cls].o.find(o=>o[0]===styleCur())||['','',''])[2]:''}</span></div>`:''}<div class="cs-col">${tile('head')}${tile('chest')}${tile('legs')}</div>
    <div class="cs-mid${wp?' wp-mid':''}">${wp?wpArt(S):`<svg viewBox="0 0 200 200" role="img" aria-label="${esc(S.name)}">${heroSVG(S.cls,S.fac,S.lk,null,myLook())}</svg>`}</div>
    <div class="cs-col">${tile('weapon')}${tile('trinket')}${tile('feet')}</div></div>
   <div class="cs-bar"><button class="cround" data-act="gotal" type="button" aria-label="Talents"><span class="cri">${ico('rune',26)}</span><b>Talents</b><small>${tp>0?tp+' points':esc(tpActive()||'Tree')}</small></button>
