@@ -2,7 +2,7 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Cloudflare Pages.
 
-Current version: 291
+Current version: 292
 
 Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
 
@@ -26,4 +26,4 @@ Gear comparison checks: `CHROMIUM_PATH=/path/to/chromium node tests/gear-compari
 
 Crafting probability checks: `node tests/crafting-odds-unit.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/crafting-odds-smoke.cjs`. Tests 700,000 offline rarity rolls and actual phone/desktop labels, including the catalyst toggle and exhaustion. Set `BASELINE` to the prior HTML to verify generator source is unchanged.
 
-Zone 1 battle art: `CHROMIUM_PATH=/path/to/chromium node tests/zone1-art-smoke.cjs` (Playwright). Checks all seven Emberfall creatures, image decoding, signature charges/pounces/hops/claw rakes/skitters, spell projectiles in performance mode, hit animations, and reversion outside the starting zone. Set `PREVIEW_DIR` to save iPhone-sized screenshots. The Briarclaw Lynx replaces the Thornback Stag with identical encounter tuning. Eight compressed WebP assets are embedded in the standalone build; no additional network calls or gameplay changes.
+Zone 1 battle art: `CHROMIUM_PATH=/path/to/chromium node tests/zone1-art-smoke.cjs` (Playwright). Checks all seven Emberfall creatures, image decoding, signature charges/pounces/hops/claw rakes/hammerfists, spell projectiles in performance mode, hit animations, and reversion outside the starting zone. Set `PREVIEW_DIR` to save iPhone-sized screenshots. The Briarclaw Lynx and Mossback Troll replace the Thornback Stag and Briar Rat with identical encounter tuning. Eight coordinated stylized fantasy WebP assets are embedded in the standalone build; no additional network calls or gameplay changes.
