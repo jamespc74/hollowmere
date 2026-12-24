@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=293;
+window.MYTHORIA_BUILD=294;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -377,7 +377,7 @@ textarea{height:110px;font-size:.75rem;font-family:ui-monospace,Menlo,monospace}
 #login.splash .lgload p{color:#c9cfe4}
 #login.splash .lgfoot{color:#8b93ad}
 .lgcap{margin:0;font-family:Cinzel,serif;font-size:clamp(.95rem,3.4vw,1.4rem);letter-spacing:.32em;text-transform:uppercase;color:#d9dcec;text-shadow:0 2px 10px #000;text-align:center;padding-left:.32em}
-.lgtap{margin:0;font-family:Cinzel,serif;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-shadow:0 2px 12px #000;animation:tapp 1.6s ease-in-out infinite}
+.lgtap{margin:0;padding:0;border:0;background:none;line-height:inherit;font-family:Cinzel,serif;font-size:1.15rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-shadow:0 2px 12px #000;animation:tapp 1.6s ease-in-out infinite}
 @keyframes tapp{50%{opacity:.6}}
 .lgtap{color:#ffd98a!important;font-size:1.3rem!important;text-shadow:0 0 18px #000,0 2px 6px #000!important}
 
@@ -1921,9 +1921,9 @@ header.top{background:transparent}
   <div class="lg">
     <div class="logo big" id="lgLogo" hidden>MYTHORIA<small>AN IDLE REALM</small></div>
     <div class="ttl" id="lgTitle" aria-label="Mythoria"></div>
-    <p class="lgtap" id="lgTap">Touch to begin</p>
+    <button class="lgtap" id="lgTap" type="button" hidden>Touch to begin</button>
     <div id="lgSelect" style="width:100%" hidden></div>
-    <p class="lgfoot">Realm Ashgrove &middot; Version 281</p>
+    <p class="lgfoot">Realm Ashgrove &middot; Version 294</p>
   </div>
 </div>
 
@@ -2041,7 +2041,7 @@ header.top{background:transparent}
     <div class="row srow"><div style="min-width:0"><b>Chat announcements</b><small class="kmut" style="display:block;font-size:.78rem">Messages in chat when players log in, guild members come online, or someone finds rare gear or reaches a milestone.</small></div><span style="display:flex;flex-direction:column;gap:4px"><label class="chk"><input type="checkbox" id="annLg" checked> Logins</label><label class="chk"><input type="checkbox" id="annDr" checked> Rare drops</label></span></div>
     </section>
     <p class="lead" id="menuMsg" style="margin:2px 0 0"></p>
-    <p class="kmut sver">Game version 281</p>
+    <p class="kmut sver">Game version 294</p>
   </div>
 </div>
 
@@ -2705,6 +2705,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-24-startup-294',t:Date.UTC(2026,11,24,21,29),title:'Version 294: cleaner game startup',body:['The title screen now displays a single Touch to begin button only after the title artwork is ready, preventing the brief flicker on loading.','Tap the prompt or anywhere on the splash screen to continue; Enter and Space still work on desktop. No changes to gameplay, heroes, gear, cores, leaderboard scores or saves.']},
  {id:'u2026-12-24-elite-rune-aura-293',t:Date.UTC(2026,11,24,3,12),title:'Version 293: complete Emberfall Vale battle art',body:['Old Thistletusk matches the chosen fierce reference art, with a glowing amber rune circle. The Hollow Colossus world boss and all four Gravewick Cellars monsters now have matching new painted creature art, including group and Mythic+ encounters.','The glow gently pulses in full graphics mode. Performance and reduced-motion settings keep it steady. Fixed a legacy-art fallback when an older save represented Zone 1 as text; named enemies now always load their new illustrations. No changes to combat, rewards or saves.']},
  {id:'u2026-12-24-mossback-troll-292',t:Date.UTC(2026,11,24,1,55),title:'Version 292: stylized Emberfall Vale',body:['Emberfall Vale now has a colorful, stylized painted forest clearing and seven newly illustrated monsters with clean silhouettes and natural fur, skin and hair. The Thistle Imp keeps its signature purple hair, and elite boss Old Thistletusk now wears jagged bark-like armor and a ferocious snarl. The Mossback Troll replaces the Briar Rat and brings a heavy hammerfist motion.','All the distinct attack animations, weather and lighting remain. The troll fills the same encounter slot with the same health, damage, attack timing and rewards. Other zones, gameplay, multiplayer and saves are unchanged.']},
  {id:'u2026-12-24-emberfall-art-291',t:Date.UTC(2026,11,24,1,20),title:'Version 291: Emberfall Vale battle art',body:['Zone 1 now has a richly painted forest arena and original artwork for Gnarled Boar, Vale Wolf, Mossmaw Toad, Thistle Imp, Briar Rat, Briarclaw Lynx and Old Thistletusk.','The monsters remain separate transparent sprites, with unique charges, pounces, hops, skitters, a lynx clawing pounce, venom and thorn projectiles, and slam effects. Hits, death, breathing, weather and lighting continue to animate; no attack damage or spell timing has changed. The artwork is compressed and included in the offline-compatible game.','The Briarclaw Lynx replaces the Thornback Stag at the same encounter difficulty. Only Emberfall Vale open-world monster presentation changes. Other zones, dungeons, world bosses, combat, loot and saves are unchanged.']},
@@ -10555,9 +10556,9 @@ function titleSVG(){
 }
 let tapReady=false;
 function leaveSplash(){ if(!tapReady) return; tapReady=false; $('#lgTap').hidden=true; showSelect(); }
-$('#login').addEventListener('click',e=>{ if(e.target.closest('button')) return; if(tapReady) leaveSplash(); });
+$('#login').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='lgTap') return; if(tapReady) leaveSplash(); });
 document.addEventListener('keydown',e=>{ if(tapReady&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); leaveSplash(); } });
-function runSplash(){ $('#login').classList.remove('selon'); $('#lgBg').innerHTML=titleBG(); $('#lgTitle').innerHTML=titleSVG(); $('#lgTap').hidden=false; tapReady=true; }
+function runSplash(){ $('#login').classList.remove('selon'); $('#lgBg').innerHTML=titleBG(); $('#lgTitle').innerHTML=titleSVG(); tapReady=true; $('#lgTap').hidden=false; }
 let confirmDel=-1;
 const SIGIL={
  warrior:'<path d="M12 30 L28 14 M28 30 L12 14" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M10 26 l4 4 M30 26 l-4 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
