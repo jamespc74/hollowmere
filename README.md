@@ -2,7 +2,7 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Cloudflare Pages.
 
-Current version: 289
+Current version: 290
 
 Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
 
@@ -23,3 +23,5 @@ Database budget checks: `CHROMIUM_PATH=/path/to/chromium node tests/database-bud
 Gear protection checks: `node tests/gear-protection-unit.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/gear-protection-smoke.cjs` (Playwright required for the latter). Tests full inventories, protected overflow, socket core preservation, confirms, and local persistence with no production requests. Normal drop rates, upgrade costs and combat balance are unchanged.
 
 Gear comparison checks: `CHROMIUM_PATH=/path/to/chromium node tests/gear-comparison-smoke.cjs`. Tests full-loadout estimates, set gains/losses, transferred cores, trade-off protection, and phone/desktop layout. No production data or leaderboard formula changes.
+
+Crafting probability checks: `node tests/crafting-odds-unit.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/crafting-odds-smoke.cjs`. Tests 700,000 offline rarity rolls and actual phone/desktop labels, including the catalyst toggle and exhaustion. Set `BASELINE` to the prior HTML to verify generator source is unchanged.
