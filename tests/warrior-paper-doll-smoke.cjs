@@ -11,7 +11,7 @@ const hook=[
 "toggle(k,on){S.vis[k]=on;renderPage();},",
 "parts(){return wpParts(S);},",
 "character(race,lk,stance){S.race=race;S.lk=lk;S.stance=stance;renderPage();},",
-"creation(){EDITLK=false;pickCls='warrior';pickRace='human';pickFac='dawn';PLK=lkParse(DEFLK);PVIS={helm:true,armor:true};CCT='cls';$('#create').classList.add('on');renderCreate();},",
+"creation(race='human',sex='m',helm=true,armor=true,tab='cls',custom=false){EDITLK=false;pickCls='warrior';pickRace=race;pickFac=race==='elf'?'dusk':'dawn';PLK=lkParse(DEFLK);PLK.g=sex;if(custom)PLK.hc=3;PVIS={helm,armor};CCT=tab;$('#create').classList.add('on');renderCreate();},",
 "state(){return {stats:stats(true),style:styleCur(),name:S.name,gear:Object.fromEntries(SLK.map(k=>[k,{r:S.gear[k].r,t:S.gear[k].t,id:S.gear[k].id}]))}}",
 "};"
 ].join('\n');
@@ -41,8 +41,13 @@ for(const [width,height] of [[390,844],[320,568],[1280,800]]){
  await p.evaluate(()=>__wp.character('elf','m10100','shield'));assert.equal(await p.locator('.wp-doll').count(),0);
  await p.evaluate(()=>__wp.character('human','f10100','shield'));assert.equal(await p.locator('.wp-doll').count(),0);
  await p.evaluate(()=>__wp.character('human','m10100','2h'));assert.equal(await p.locator('.wp-doll').count(),0);
- await p.evaluate(()=>__wp.creation());assert.equal(await p.locator('#cPrev .wp-doll').count(),1);await p.waitForTimeout(350);if(width===390)await p.screenshot({path:path.join(process.env.PREVIEW_DIR||path.join(__dirname,'phone'),'08-character-creation.png')});
- await p.locator('#facPick [data-pr="elf"]').evaluate(e=>e.click());assert.equal(await p.locator('#cPrev .wp-doll').count(),0);
+ for(const race of ['human','elf','orc'])for(const sex of ['m','f']){
+  await p.evaluate(([race,sex])=>__wp.creation(race,sex,true,true,'look'),[race,sex]);const root=p.locator('#cPrev .wc-doll');assert.equal(await root.count(),1);assert.equal(await root.getAttribute('data-preview-race'),race);assert.equal(await root.getAttribute('data-preview-sex'),sex);assert.equal(await root.getAttribute('data-helmet'),'off');assert.equal(await root.getAttribute('data-armor'),'on');assert.equal(await root.locator('[data-grip-tier]').count(),1);
+  await p.waitForTimeout(320);if(width===390)await p.screenshot({path:path.join(process.env.PREVIEW_DIR||path.join(__dirname,'phone'),'creation-'+race+'-'+sex+'.png')});}
+ await p.evaluate(()=>__wp.creation('human','m',true,true,'gear'));assert.equal(await p.locator('#cPrev .wc-doll').getAttribute('data-helmet'),'on');await p.waitForTimeout(320);if(width===390)await p.screenshot({path:path.join(process.env.PREVIEW_DIR||path.join(__dirname,'phone'),'creation-helm-on.png')});
+ await p.evaluate(()=>__wp.creation('elf','f',false,false,'gear'));assert.equal(await p.locator('#cPrev .wc-doll').getAttribute('data-armor'),'off');assert.equal(await p.locator('#cPrev .wc-doll').getAttribute('data-helmet'),'off');await p.waitForTimeout(320);if(width===390)await p.screenshot({path:path.join(process.env.PREVIEW_DIR||path.join(__dirname,'phone'),'creation-no-armor.png')});
+ await p.evaluate(()=>__wp.creation('human','m',true,false,'gear'));assert.equal(await p.locator('#cPrev .wc-doll').getAttribute('data-helmet'),'on');assert.equal(await p.locator('#cPrev .wc-doll').getAttribute('data-armor'),'off');
+ await p.evaluate(()=>__wp.creation('human','m',true,true,'look',true));assert.equal(await p.locator('#cPrev .wc-doll').count(),0,'unsupported custom options preserve the existing live renderer');
  assert.deepEqual(errors,[]);console.log(width+'x'+height+' Warrior paper doll passed per-slot changes, actual boots upgrades and intact appearance fallback');await p.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
