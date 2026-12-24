@@ -28,7 +28,7 @@ for(const [width,height] of [[390,844],[320,568],[1280,800]]){
  await p.evaluate(()=>__wp.slot('weapon',4));assert.deepEqual(await tiers(),{legs:1,feet:1,weapon:3,chest:1,head:1,shield:3});await snap('02-mixed-weapon');
  await p.evaluate(()=>__wp.slot('chest',2));assert.deepEqual(await tiers(),{legs:1,feet:1,weapon:3,chest:2,head:1,shield:3});await snap('03-mixed-chest');
  await p.evaluate(()=>__wp.setAll(2));assert.deepEqual(await tiers(),{legs:2,feet:2,weapon:2,chest:2,head:2,shield:2});await snap('04-rare');
- const blade=()=>p.locator('.wp-doll [data-slot="weapon"]').evaluate(e=>({kind:e.dataset.weaponKind,w:e.getAttribute('width'),h:e.getAttribute('height'),tier:e.dataset.artTier}));
+ const blade=()=>p.locator('.wp-doll [data-slot="weapon"]').evaluate(e=>({kind:e.dataset.weaponKind,w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height),tier:e.dataset.artTier}));
  await p.evaluate(()=>__wp.renameWeapon('Silversteel Longsword'));const long=await blade();
  await p.evaluate(()=>__wp.renameWeapon('Silversteel Broadsword'));const broad=await blade();assert.equal(broad.kind,'broadsword');assert.notEqual(broad.w,long.w);assert.equal(broad.tier,long.tier);
  await p.evaluate(()=>__wp.renameWeapon('Silversteel Greatsword'));const great=await blade();assert.equal(great.kind,'greatsword');assert.notEqual(great.h,long.h);assert.equal(great.tier,long.tier);assert.deepEqual(await tiers(),{legs:2,feet:2,weapon:2,chest:2,head:2,shield:2});await snap('09-greatsword');
