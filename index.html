@@ -9527,7 +9527,7 @@ if(WARRIOR_PREVIEW){
 function wpTier(it){if(!it)return 0;const r=Number(it.r)||0,t=Number(it.t)||0;return r>=4||t>=5?3:it.st&&t<2?1:r>=2||t>=2?2:1;}
 function wpWeaponKind(it){const n=String(it&&it.name||'').toLowerCase();return n.includes('greatsword')?'greatsword':n.includes('broadsword')?'broadsword':'longsword';}
 function wpBladeSize(kind,t){const h=(t===3?438:400)*(kind==='greatsword'?1.06:kind==='broadsword'?.88:1);return {h,wide:kind==='broadsword'?1.33:kind==='greatsword'?1.12:1};}
-function wpEnabled(c){return WARRIOR_PREVIEW&&WARRIOR_PAPER&&c&&c.cls==='warrior'&&(c.stance==='shield'||c.stance==='2h');}
+function wpEnabled(c){return WARRIOR_PREVIEW&&WARRIOR_PAPER&&c&&c.cls==='warrior'&&!(c.vis&&SKINS[c.vis.skin])&&(c.stance==='shield'||c.stance==='2h');}
 function wpParts(c){
  const vs=c.vis||{},g=c.gear||{};
  return {head:vs.helm===false?0:wpTier(g.head),chest:vs.armor===false?0:wpTier(g.chest),legs:vs.armor===false?0:wpTier(g.legs),feet:vs.armor===false?0:wpTier(g.feet),weapon:wpTier(g.weapon),shield:c.stance==='shield'?Math.max(1,wpTier(g.weapon)):0};
@@ -9613,7 +9613,7 @@ function wpCoherent(c,opt={}){
 }
 
 function wpCreate(pickCls,pickRace,lk,vis){
- if(!WARRIOR_PREVIEW||!WARRIOR_PAPER||pickCls!=='warrior')return '';
+ if(!WARRIOR_PREVIEW||!WARRIOR_PAPER||pickCls!=='warrior'||SKINS[vis.skin])return '';
  const gear=EDITLK&&S&&S.cls==='warrior'?S.gear:Object.fromEntries(['head','chest','legs','feet','weapon'].map(k=>[k,{r:2,t:0,st:1,name:k==='weapon'?"Initiate's Iron Longsword":k}]));
  const v={...vis,helm:vis.helm!==false&&CCT!=='look'};
  const c={cls:'warrior',race:pickRace,lk,fac:pickFac,stance:EDITLK&&S&&(S.stance==='shield'||S.stance==='2h')?S.stance:'2h',vis:v,gear};const opt={creation:true,zoom:CCT==='look'};return wpCoherent(c,opt);
@@ -10484,7 +10484,7 @@ function renderCreate(){
  { const own=EDITLK&&S?(S.cosm||[]):[]; $('#lkCos').innerHTML=own.length?`<h3 class="cc-h">Cosmetics</h3><div class="cc-cos"><button type="button" class="cc-ck${!PVIS.skin?' on':''}" data-act="skwear" data-arg="">Standard</button>${own.map(k=>`<button type="button" class="cc-ck${PVIS.skin===k?' on':''}" data-act="skwear" data-arg="${k}" style="--fx:${SKINS[k].fx}">${skinName(k,pickCls)}</button>`).join('')}</div>`:''; }
  const lk=lkStr(PLK);
  $('#cPrev').innerHTML=wpCreate(pickCls,pickRace,lk,PVIS)||`<svg viewBox="0 0 200 200">${heroSVG(pickCls,pickFac,lk,PVIS,{at:0,wt:0,mx:0,race:pickRace,dw:true})}</svg>`; $('#cPrev').className='cc-art'+(pickFac==='dusk'?' dusk':'');
- $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`; const ca=$('#create');ca.classList.toggle('wp-create',!!(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'));if(ca.classList.contains('wp-create'))ca.style.setProperty('--wp-bg','url('+wpUrl(Z1ART.background)+')'); if(WARRIOR_PREVIEW&&pickCls==='warrior'){const desc=$('#cPrevDesc');if(!document.querySelector('#cPrev .wc-doll'))desc.textContent+=' · loading artwork';}
+ $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`; const ca=$('#create');ca.classList.toggle('wp-create',!!(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'));if(ca.classList.contains('wp-create'))ca.style.setProperty('--wp-bg','url('+wpUrl(Z1ART.background)+')'); if(WARRIOR_PREVIEW&&pickCls==='warrior'){const desc=$('#cPrevDesc');if(!document.querySelector('#cPrev .wc-doll'))desc.textContent+=SKINS[PVIS.skin]?' · original cosmetic artwork':' · loading artwork';}
  $('#facPick').innerHTML=RACEK.map(k=>`<button class="cc-fb" aria-pressed="${pickRace===k}" data-pr="${k}" type="button"><span>${RACES[k].ic}</span><b>${RACES[k].n}</b><small>${RACES[k].tag}</small></button>`).join('');
  $('#raceInfo').innerHTML=`<b>${RACES[pickRace].n}: ${RACES[pickRace].tag}</b><p>${RACES[pickRace].d}</p><p class="kmut">${RACES[pickRace].t}</p>`;
  $('#clsPick').innerHTML=PLAYCLS.map(k=>`<button class="cc-cb" aria-pressed="${pickCls===k}" data-pc="${k}" type="button"><svg viewBox="0 0 40 40" class="cc-sig">${SIGIL[k]}</svg><b>${CLS[k].n}</b><small>${CLSX[k][0]}</small></button>`).join('');
