@@ -9536,7 +9536,7 @@ function wpIcon(it){
  const t=wpTier(it),k=it.slot;
  if(!t)return itemSVG(it,56);
  const start='<svg class="isv wp-icon" viewBox="0 0 64 64" data-icon-slot="'+k+'" data-art-tier="'+t+'" aria-hidden="true">',end='</svg>';
- if(k==='weapon'){const a=WARRIOR_PAPER.sword[t],kind=wpWeaponKind(it),sz=wpBladeSize(kind,t),ratio=a.w/a.h*sz.wide,ang=43*Math.PI/180,si=Math.sin(ang),co=Math.cos(ang),h=58/Math.max(co+ratio*si,si+ratio*co),w=h*ratio;
+ if(k==='weapon'){const a=(S&&S.stance==='shield'?WARRIOR_PAPER.onehandSword:WARRIOR_PAPER.sword)[t],kind=wpWeaponKind(it),sz=wpBladeSize(kind,t),ratio=a.w/a.h*sz.wide,ang=43*Math.PI/180,si=Math.sin(ang),co=Math.cos(ang),h=58/Math.max(co+ratio*si,si+ratio*co),w=h*ratio;
   return start+'<image href="'+wpUrl(a.data)+'" x="'+(32-w/2)+'" y="'+(32-h/2)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" transform="rotate(43 32 32)"/>'+end;}
  const map={head:'headIcon',trinket:'trinket',chest:'chestIcon',legs:'legsIcon',feet:'feetIcon'},a=WARRIOR_PAPER[map[k]]&&WARRIOR_PAPER[map[k]][t];
  if(!a)return itemSVG(it,56);
@@ -9562,6 +9562,19 @@ function wpWaitArt(key){return '<div class="wp-art-wait" role="status">'+(WP_FAI
 // Curated, one-piece character paintings. The whole face, neck, chest, arms and body
 // share one illustration; no face asset is pasted over a different body.
 // Fit weapon sections to natural hand landmarks; preserve the entire lower fist.
+// One-handed weapons are dedicated compact arming swords, not squeezed greatswords.
+function wpOneHandSword(t,kind,chest){
+ if(!t)return '';
+ const a=WARRIOR_PAPER.onehandSword[t],id='wpo'+(++gid),clip=id+'blade';
+ const x=chest.socketX,y=chest.socketY-1,angle=chest.socketAngle;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!(angle>0&&angle<50))return '';
+ const width=[0,67,71,74][t]*(kind==='broadsword'?1.12:kind==='greatsword'?1.08:1);
+ const length=Math.min(kind==='greatsword'?320:kind==='broadsword'?282:310,(735-y)/Math.cos(angle*Math.PI/180));
+ const h=length/(1-a.guardN),iy=y-h*a.guardN;
+ // Only the guard and blade are laid at the painted hand's short hilt socket; the
+ // existing natural fingers, short grip and pommel remain wholly visible.
+ return '<g data-slot="weapon" data-art-tier="'+t+'" data-weapon-kind="'+kind+'" data-grip-tier="'+t+'" data-guard-top="'+y+'" data-hand-bottom="'+(y-6)+'" data-socket-x="'+x+'" data-socket-y="'+y+'" data-socket-angle="'+angle+'" data-weapon-width="'+width+'" data-tip-x="'+(x-Math.sin(angle*Math.PI/180)*length)+'" data-tip-y="'+(y+Math.cos(angle*Math.PI/180)*length)+'" transform="rotate('+angle+' '+x+' '+y+')"><defs><clipPath id="'+clip+'"><path d="M-300 '+(y-2)+' H600 V1200 H-300Z"/></clipPath></defs><image href="'+wpUrl(a.data)+'" x="'+(x-width/2)+'" y="'+iy+'" width="'+width+'" height="'+h+'" preserveAspectRatio="none" clip-path="url(#'+clip+')"/></g>';
+}
 function wpCoherentSword(t,kind,chest,oneHand=false){
  if(!t)return '';
  const a=WARRIOR_PAPER.sword[t],guardN=[0,.216,.191,.173][t],id='wpg'+(++gid),cutTop=id+'top',cutBlade=id+'blade';
@@ -9589,13 +9602,14 @@ function wpCoherent(c,opt={}){
  const chest=rec[p.chest],legs=rec[p.legs],feet=rec[p.feet];
  const helm=p.head?WARRIOR_PAPER.coherent?.[key]?.[0]?.helm?.[p.head]:null;
  if(!chest||!legs||!feet||(p.head&&!helm))return wpWaitArt(key);
- const id='wpco'+(++gid),view=opt.zoom?'0 0 341 410':'-22 -4 385 772';
+ const id='wpco'+(++gid),view=st==='shield'?(opt.zoom?'-35 0 395 460':'-170 -4 535 772'):(opt.zoom?'0 0 341 410':'-22 -4 385 772');
  const style=(k)=>' data-slot="'+k+'" data-art-tier="'+p[k]+'" data-upgrade="'+(Number(c.gear[k]?.t)||0)+'"';
  // Each tier portrait is fitted to the same underlying body and natural armor seams.
  const top=id+'top',lower=id+'lower',boot=id+'boot',helmetClip=id+'helm',noHelmClip=id+'nohelm';
  const hp='M78 -20 H254 V109 L216 127 L210 153 H129 L119 128 L78 112Z';
- const topPath=st==='shield'?'M-50 -50 H390 V496 H270 V'+chest.hem+' H75 V496 H-50Z':'M-50 -50 H390 V'+chest.hem+' H-50Z';
- const defs='<defs><clipPath id="'+helmetClip+'"><path d="'+hp+'"/></clipPath><clipPath id="'+noHelmClip+'"><path clip-rule="evenodd" d="M-50 -50 H390 V830 H-50Z '+hp+'"/></clipPath><clipPath id="'+top+'"><path d="'+topPath+'"/></clipPath><clipPath id="'+lower+'"><path d="M-50 '+(chest.hem-4)+' H390 V'+(legs.boot+4)+' H-50Z"/></clipPath><clipPath id="'+boot+'"><path d="M-50 '+legs.boot+' H390 V830 H-50Z"/></clipPath></defs>';
+ const topPath=st==='shield'?'M-150 -50 H390 V496 H270 V'+chest.hem+' H75 V496 H-150Z':'M-50 -50 H390 V'+chest.hem+' H-50Z';
+ const lowerPath=st==='shield'?'M55 '+(chest.hem-4)+' H390 V'+(legs.boot+4)+' H-50 V496 H55Z':'M-50 '+(chest.hem-4)+' H390 V'+(legs.boot+4)+' H-50Z';
+ const defs='<defs><clipPath id="'+helmetClip+'"><path d="'+hp+'"/></clipPath><clipPath id="'+noHelmClip+'"><path clip-rule="evenodd" d="M-150 -50 H390 V830 H-150Z '+hp+'"/></clipPath><clipPath id="'+top+'"><path d="'+topPath+'"/></clipPath><clipPath id="'+lower+'"><path d="'+lowerPath+'"/></clipPath><clipPath id="'+boot+'"><path d="M-50 '+legs.boot+' H390 V830 H-50Z"/></clipPath></defs>';
  const full='<g'+style('legs')+' clip-path="url(#'+lower+')">'+wpImg(legs)+'</g><g'+style('feet')+' clip-path="url(#'+boot+')">'+wpImg(feet)+'</g><g'+style('chest')+' clip-path="url(#'+top+')">'+wpImg(chest)+'</g>';
  // For matching gear tiers the image stays entirely one coherent painting.
  const matching=p.chest===p.legs&&p.chest===p.feet;
@@ -9603,13 +9617,22 @@ function wpCoherent(c,opt={}){
  const bodySrc=allHelmed?helm:chest;
  const body0=matching?'<g'+style('chest')+'>'+wpImg(bodySrc)+'</g><g'+style('legs')+'></g><g'+style('feet')+'></g>':full;
  const body=helm&&!allHelmed?'<g clip-path="url(#'+noHelmClip+')">'+body0+'</g><g'+style('head')+' clip-path="url(#'+helmetClip+')">'+wpImg(helm)+'</g>':body0;
- let weapon='',shield='';
- if(p.weapon)weapon=wpCoherentSword(p.weapon,wpWeaponKind(c.gear.weapon),bodySrc,st==='shield');
+ let weapon='',shield='',bodyRender=body,behind='';
+ // Complete painted hand, hilt, guard and blade; seam is only at the bracer cuff.
+ const integrated=st==='shield'&&p.weapon&&WARRIOR_PAPER.integratedGrip?.[race]?.[p.weapon];
+ if(integrated){
+  const a=integrated,wx=chest.wristX,wy=chest.wristY,sc=chest.wristWidth/a.wristWidth,cut=id+'wristcut';
+  // Keep original cuff and separate leg silhouette; remove placeholder fingers and pommel.
+  const hole='M'+(wx-70)+' '+(wy+6)+' H'+(wx-18)+' L'+(wx+13)+' '+(wy-5)+' L'+(wx+42)+' '+(wy-15)+' V'+(wy+102)+' H'+(wx-70)+'Z';
+  bodyRender='<defs><clipPath id="'+cut+'"><path clip-rule="evenodd" d="M-200 -50 H400 V830 H-200Z '+hole+'"/></clipPath></defs><g clip-path="url(#'+cut+')">'+body+'</g>';
+  behind='<g data-slot="weapon" data-art-tier="'+p.weapon+'" data-weapon-kind="'+wpWeaponKind(c.gear.weapon)+'" data-integrated-grip="true" data-wrist-x="'+wx+'" data-wrist-y="'+wy+'" transform="translate('+wx+' '+wy+') scale('+sc+') translate('+(-a.anchorX)+' '+(-a.anchorY)+')">'+wpImg(a)+'</g>';
+ }
+ if(p.weapon&&st==='2h')weapon=wpCoherentSword(p.weapon,wpWeaponKind(c.gear.weapon),bodySrc);
  if(p.shield){
    const a=WARRIOR_PAPER.shield[p.shield],w=p.shield===3?127:110,h=w*a.h/a.w,cx=chest.shieldx||260,cy=chest.shieldy||350;
    shield='<image data-slot="shield" data-art-tier="'+p.shield+'" href="'+wpUrl(a.data)+'" x="'+(cx-w/2)+'" y="'+(cy-h*.48)+'" width="'+w+'" height="'+h+'" transform="rotate(-8 '+cx+' '+cy+')"/>';
  }
- return '<svg class="wp-doll wp-coherent'+(st==='2h'?' wp-two':' wp-shield')+(opt.creation?' wc-doll':'')+'" viewBox="'+view+'" role="img" aria-label="Coherent '+race+' Warrior" data-preview-race="'+race+'" data-preview-sex="'+lk.g+'" data-preset="'+preset+'" data-helmet="'+(p.head?'on':'off')+'" data-armor="'+((c.vis||{}).armor===false?'off':'on')+'" data-stance="'+st+'">'+defs+body+(helm&&!allHelmed?'':'<g data-slot="head" data-art-tier="'+p.head+'" data-hairstyle="'+lk.hs+'" data-skin-tone="'+lk.sk+'" data-hair-color="'+lk.hc+'" data-eye-color="'+lk.ec+'"></g>')+weapon+shield+'</svg>';
+ return '<svg class="wp-doll wp-coherent'+(st==='2h'?' wp-two':' wp-shield')+(opt.creation?' wc-doll':'')+'" viewBox="'+view+'" role="img" aria-label="Coherent '+race+' Warrior" data-preview-race="'+race+'" data-preview-sex="'+lk.g+'" data-preset="'+preset+'" data-helmet="'+(p.head?'on':'off')+'" data-armor="'+((c.vis||{}).armor===false?'off':'on')+'" data-stance="'+st+'">'+defs+behind+bodyRender+(helm&&!allHelmed?'':'<g data-slot="head" data-art-tier="'+p.head+'" data-hairstyle="'+lk.hs+'" data-skin-tone="'+lk.sk+'" data-hair-color="'+lk.hc+'" data-eye-color="'+lk.ec+'"></g>')+weapon+shield+'</svg>';
 }
 
 function wpCreate(pickCls,pickRace,lk,vis){
