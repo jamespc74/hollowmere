@@ -9602,7 +9602,7 @@ function wpCoherent(c,opt={}){
  const chest=rec[p.chest],legs=rec[p.legs],feet=rec[p.feet];
  const helm=p.head?WARRIOR_PAPER.coherent?.[key]?.[0]?.helm?.[p.head]:null;
  if(!chest||!legs||!feet||(p.head&&!helm))return wpWaitArt(key);
- const id='wpco'+(++gid),view=st==='shield'?(opt.zoom?'-35 0 395 460':'-170 -4 535 772'):(opt.zoom?'0 0 341 410':'-22 -4 385 772');
+ const id='wpco'+(++gid);let view=st==='shield'?(opt.zoom?'-35 0 395 460':'-170 -4 535 772'):(opt.zoom?'0 0 341 410':'-22 -4 385 772');
  const style=(k)=>' data-slot="'+k+'" data-art-tier="'+p[k]+'" data-upgrade="'+(Number(c.gear[k]?.t)||0)+'"';
  // Each tier portrait is fitted to the same underlying body and natural armor seams.
  const top=id+'top',lower=id+'lower',boot=id+'boot',helmetClip=id+'helm',noHelmClip=id+'nohelm';
@@ -9631,6 +9631,21 @@ function wpCoherent(c,opt={}){
  if(p.shield){
    const a=WARRIOR_PAPER.shield[p.shield],w=p.shield===3?127:110,h=w*a.h/a.w,cx=chest.shieldx||260,cy=chest.shieldy||350;
    shield='<image data-slot="shield" data-art-tier="'+p.shield+'" href="'+wpUrl(a.data)+'" x="'+(cx-w/2)+'" y="'+(cy-h*.48)+'" width="'+w+'" height="'+h+'" transform="rotate(-8 '+cx+' '+cy+')"/>';
+ }
+ // Center the full visible silhouette (not the original canvas) inside the
+ // equipment column. Keep generous padding for a long blade and shield.
+ if(!opt.zoom){
+  const bounds=[chest.bounds,legs.bounds,feet.bounds].filter(Boolean);
+  if(helm?.bounds)bounds.push(helm.bounds);
+  if(integrated){
+   const a=integrated,sc=chest.wristWidth/a.wristWidth;
+   bounds.push([chest.wristX-a.anchorX*sc,chest.wristY-a.anchorY*sc,chest.wristX+(a.w-a.anchorX)*sc,chest.wristY+(a.h-a.anchorY)*sc]);
+  }
+  if(p.shield){const a=WARRIOR_PAPER.shield[p.shield],w=p.shield===3?127:110,h=w*a.h/a.w,cx=chest.shieldx||260,cy=chest.shieldy||350;
+   bounds.push([cx-w*.65,cy-h*.57,cx+w*.65,cy+h*.58]);}
+  const x0=Math.min(...bounds.map(b=>b[0])),x1=Math.max(...bounds.map(b=>b[2])),y0=Math.min(...bounds.map(b=>b[1])),y1=Math.max(...bounds.map(b=>b[3]));
+  const w=Math.max(st==='shield'?560:420,(x1-x0)+85),h=Math.max(840,(y1-y0)+85);
+  view=[(x0+x1-w)/2,(y0+y1-h)/2,w,h].join(' ');
  }
  return '<svg class="wp-doll wp-coherent'+(st==='2h'?' wp-two':' wp-shield')+(opt.creation?' wc-doll':'')+'" viewBox="'+view+'" role="img" aria-label="Coherent '+race+' Warrior" data-preview-race="'+race+'" data-preview-sex="'+lk.g+'" data-preset="'+preset+'" data-helmet="'+(p.head?'on':'off')+'" data-armor="'+((c.vis||{}).armor===false?'off':'on')+'" data-stance="'+st+'">'+defs+behind+bodyRender+(helm&&!allHelmed?'':'<g data-slot="head" data-art-tier="'+p.head+'" data-hairstyle="'+lk.hs+'" data-skin-tone="'+lk.sk+'" data-hair-color="'+lk.hc+'" data-eye-color="'+lk.ec+'"></g>')+weapon+shield+'</svg>';
 }
