@@ -11,3 +11,5 @@ Based on production v293; preview only, with `?warriorPrototype=1`. Nothing is a
 Do not merge or publish without explicit approval. Verify production activation, versioned update mail, assets, and Discord announcement before reporting a release.
 
 - Final UI polish: rounded equipment slots, panel, controls and card; clean name/level header with the legacy crest hidden only in the new Warrior panel. Phone nav stays at the bottom, with stats and action buttons fully visible and breathing room at 390×844 and 430×932; short 320×568 phones can scroll the entire card clear above nav. Test: `PREVIEW_SOURCE=$PWD PREVIEW_DIR=/tmp/layout-test CHROMIUM_PATH=/path/to/chromium node tests/warrior-layout-smoke.cjs`.
+
+- Approved header layout: show name and level/class directly; one closed-by-default **Hero options** disclosure contains subclass, season, journal, switch hero, race/combat style, and helm/armor display toggles. Preserve original control actions; compact equipment heading displays current combat style. Keep the larger art, stats, and actions clear of the pinned bottom navigation. This is the pattern for future classes. Verified by the hero options smoke test.
