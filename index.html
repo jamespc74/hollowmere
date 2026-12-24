@@ -9218,7 +9218,7 @@ function wpHeldBlade(t,kind,wx,wy,sc,hFactor=1,orc=false,skinFilter=''){
  const img='<image href="'+wpUrl(a.data)+'" width="724" height="724"/>';
  const top='<g clip-path="url(#'+id1+')">'+img+'</g>';
  const blade='<g transform="matrix('+[A,B,B,D,E,F].join(' ')+')"><g clip-path="url(#'+id2+')">'+img+'</g></g>';
- const tint=skinFilter?wpMasked({...a,x:0,y:0,w:724,h:724},'skin',nd,skinFilter):orc?'<g clip-path="url(#'+id3+')" filter="url(#'+filter+')">'+img+'</g>':'';
+ const tint=skinFilter?'<g clip-path="url(#'+id3+')">'+wpMasked({...a,x:0,y:0,w:724,h:724},'skin',nd,skinFilter)+'</g>':orc?'<g clip-path="url(#'+id3+')" filter="url(#'+filter+')">'+img+'</g>':'';
  const art='<g data-slot="weapon" data-weapon-kind="'+kind+'" data-art-tier="'+t+'" data-grip-tier="'+t+'" width="'+(724*scale)+'" height="'+(724*scale*stretch)+'" transform="translate('+wx+' '+wy+') rotate(-13) scale('+scale+') translate('+(-a.anchor)+' -26)">'+defs+blade+top+tint+'</g>';
  return {blade:art,hold:''};
 }
