@@ -157,6 +157,25 @@
  #create.wp-create:has(.cc-tab.on:not([data-cct="look"])) #cPrev .wp-doll{max-height:calc(32dvh - 42px)}
 }
 .wp-cscr .cs-stage>.cs-col:nth-child(2){grid-column:1}
+/* The Warrior creator uses a single randomized look, not color sliders/swatches. */
+.wp-random-card{display:none}
+#create.wp-create .wp-random-card{display:block;margin:14px 0 6px;padding:14px 12px;border:1px solid #9b7848;background:linear-gradient(145deg,#354436,#101c1b);box-shadow:inset 0 0 0 2px #0c1817;border-radius:4px;text-align:center}
+#create.wp-create .wp-look-label{font:700 .8rem Cinzel,Georgia,serif;color:#f1c982;letter-spacing:.12em}
+#create.wp-create .wp-random-card p{margin:7px 0 12px;color:#c5d1c4;font-size:.85rem;line-height:1.3}
+#create.wp-create .wp-random-btn{width:100%;min-height:42px;border:1px solid #e2bb7b;border-radius:4px;color:#141f19;background:linear-gradient(180deg,#e2bd7e,#99713a);font:700 .9rem Cinzel,Georgia,serif;letter-spacing:.03em}
+#create.wp-create #rndLook{visibility:hidden;pointer-events:none}
+#create.wp-create #lkSk,#create.wp-create #lkHs,#create.wp-create #lkHc,#create.wp-create #lkEc,#create.wp-create #lkOd{display:none!important}
+#create.wp-create .cc-sec[data-cct="look"]>.cc-h:not(:first-child),#create.wp-create .cc-sec[data-cct="gear"]>.cc-h:has(+ #lkOd){display:none!important}
+@media(max-width:760px){
+ #create.wp-create:has(.cc-tab.on[data-cct="look"]) .cc-main{grid-template-rows:44dvh minmax(0,1fr)}
+ #create.wp-create:has(.cc-tab.on[data-cct="look"]) #cPrev .wp-doll{max-height:calc(44dvh - 42px)}
+ #create.wp-create .wp-random-card{margin:10px 0 3px;padding:10px}
+ #create.wp-create .wp-random-card p{font-size:.76rem}
+}
+@media(max-height:625px) and (max-width:760px){
+ #create.wp-create:has(.cc-tab.on[data-cct="look"]) .cc-main{grid-template-rows:38dvh minmax(0,1fr)}
+ #create.wp-create:has(.cc-tab.on[data-cct="look"]) #cPrev .wp-doll{max-height:calc(38dvh - 42px)}
+}
 </style></head><body>
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
@@ -2170,7 +2189,7 @@ header.top{background:transparent}
       <div class="cc-panel">
         <nav class="cc-tabs" id="ccTabs" role="tablist"></nav>
         <section class="cc-sec cs-cl" data-cct="cls"><div class="cc-cls" id="clsPick"></div><div class="cc-info" id="clsInfo"></div><h3 class="cc-h">Race</h3><div class="cc-fac cc-race" id="facPick"></div><div class="cc-info" id="raceInfo"></div></section>
-        <section class="cc-sec" data-cct="look"><h3 class="cc-h">Body</h3><div class="seg" id="lkG"></div><h3 class="cc-h">Skin</h3><div class="sw" id="lkSk"></div><h3 class="cc-h">Hair</h3><div class="seg" id="lkHs"></div><div class="sw" id="lkHc" style="margin-top:8px"></div><h3 class="cc-h">Eyes</h3><div class="sw" id="lkEc"></div></section>
+        <section class="cc-sec" data-cct="look"><h3 class="cc-h">Body</h3><div class="seg" id="lkG"></div><div class="wp-random-card"><div class="wp-look-label">YOUR WARRIOR</div><p>Keep your chosen body and race. Roll a new face and hairstyle until you find one you like.</p><button type="button" id="wpRandomLook" class="btn wp-random-btn">↻ &nbsp; Random Look</button></div><h3 class="cc-h">Skin</h3><div class="sw" id="lkSk"></div><h3 class="cc-h">Hair</h3><div class="seg" id="lkHs"></div><div class="sw" id="lkHc" style="margin-top:8px"></div><h3 class="cc-h">Eyes</h3><div class="sw" id="lkEc"></div></section>
         <section class="cc-sec" data-cct="gear"><h3 class="cc-h">Armor color</h3><div class="sw" id="lkOd"></div><div id="lkCos"></div><h3 class="cc-h">Display</h3><div class="cc-vis" id="lkVis"></div><p class="kmut">Hide your helmet or hood to show your face, or hide armor to show the clothes beneath. You can change this any time on the Hero page.</p></section>
         <section class="cc-sec cs-nm" data-cct="name"><h3 class="cc-h"><label for="nameIn">Hero name</label></h3><input id="nameIn" type="text" maxlength="14" placeholder="Name your hero" autocomplete="off" spellcheck="false"><p class="bad" id="nameErr" role="status" style="margin:6px 0 0;min-height:1.2em;font-size:.88rem"></p><div class="cc-sum" id="ccSum"></div></section>
         <footer class="cc-foot"><button class="btn" id="ccPrev" type="button">Back</button><button class="btn" id="ccNext" type="button">Next</button><button class="btn cc-go" id="beginBtn" type="button">Begin the journey</button></footer>
@@ -10373,7 +10392,7 @@ function renderCreate(){
  { const own=EDITLK&&S?(S.cosm||[]):[]; $('#lkCos').innerHTML=own.length?`<h3 class="cc-h">Cosmetics</h3><div class="cc-cos"><button type="button" class="cc-ck${!PVIS.skin?' on':''}" data-act="skwear" data-arg="">Standard</button>${own.map(k=>`<button type="button" class="cc-ck${PVIS.skin===k?' on':''}" data-act="skwear" data-arg="${k}" style="--fx:${SKINS[k].fx}">${skinName(k,pickCls)}</button>`).join('')}</div>`:''; }
  const lk=lkStr(PLK);
  $('#cPrev').innerHTML=wpCreate(pickCls,pickRace,lk,PVIS)||`<svg viewBox="0 0 200 200">${heroSVG(pickCls,pickFac,lk,PVIS,{at:0,wt:0,mx:0,race:pickRace,dw:true})}</svg>`; $('#cPrev').className='cc-art'+(pickFac==='dusk'?' dusk':'');
- $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`; const ca=$('#create');ca.classList.toggle('wp-create',!!(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'));if(ca.classList.contains('wp-create'))ca.style.setProperty('--wp-bg','url('+wpUrl(Z1ART.background)+')'); if(WARRIOR_PREVIEW&&pickCls==='warrior'){const desc=$('#cPrevDesc');desc.textContent+=document.querySelector('#cPrev .wc-doll')?' · illustrated appearance':' · original preview';}
+ $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`; const ca=$('#create');ca.classList.toggle('wp-create',!!(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'));if(ca.classList.contains('wp-create'))ca.style.setProperty('--wp-bg','url('+wpUrl(Z1ART.background)+')'); if(WARRIOR_PREVIEW&&pickCls==='warrior'){const desc=$('#cPrevDesc');if(!document.querySelector('#cPrev .wc-doll'))desc.textContent+=' · original preview';}
  $('#facPick').innerHTML=RACEK.map(k=>`<button class="cc-fb" aria-pressed="${pickRace===k}" data-pr="${k}" type="button"><span>${RACES[k].ic}</span><b>${RACES[k].n}</b><small>${RACES[k].tag}</small></button>`).join('');
  $('#raceInfo').innerHTML=`<b>${RACES[pickRace].n}: ${RACES[pickRace].tag}</b><p>${RACES[pickRace].d}</p><p class="kmut">${RACES[pickRace].t}</p>`;
  $('#clsPick').innerHTML=PLAYCLS.map(k=>`<button class="cc-cb" aria-pressed="${pickCls===k}" data-pc="${k}" type="button"><svg viewBox="0 0 40 40" class="cc-sig">${SIGIL[k]}</svg><b>${CLS[k].n}</b><small>${CLSX[k][0]}</small></button>`).join('');
@@ -10390,7 +10409,17 @@ $('#profClose').addEventListener('click',()=>$('#profile').classList.remove('on'
 $('#profile').addEventListener('click',e=>{ if(e.target.id==='profile') $('#profile').classList.remove('on'); });
 $('#create').addEventListener('click',e=>{ const f=e.target.closest('[data-pr]'),c=e.target.closest('[data-pc]'),l=e.target.closest('[data-lk]'); if(f){pickRace=f.dataset.pr; pickFac=pickRace==='elf'?'dusk':'dawn'; renderCreate();} if(c){pickCls=c.dataset.pc; if(pickCls==='warlock'){ PLK.sk=0; PLK.hc=7; PLK.ec=4; PLK.od=0; PLK.hs=PLK.g==='f'?1:2; } renderCreate();}
  if(l){ const [k,v]=l.dataset.lk.split(':'); if(k==='g'){ PLK.g=v; if(PLK.hs>3) PLK.hs=0; } else PLK[k]=+v; renderCreate(); } });
-$('#rndLook').addEventListener('click',()=>{ const r=n=>Math.floor(Math.random()*n); PLK={g:Math.random()<.5?'m':'f',sk:r(6),hs:r(4),hc:r(8),ec:r(6),od:r(7)}; renderCreate(); });
+function wpRandomLook(){
+ const r=n=>Math.floor(Math.random()*n);
+ if(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'){
+   const old=lkStr(PLK);let next;
+   do{next={g:PLK.g,sk:r(6),hs:r(4),hc:[0,1,2,3,4,5][r(6)],ec:[0,1,2,3,5][r(5)],od:PLK.od};}while(lkStr(next)===old);
+   PLK=next;CCT='look';
+ }else PLK={g:Math.random()<.5?'m':'f',sk:r(6),hs:r(4),hc:r(8),ec:r(6),od:r(7)};
+ renderCreate();
+}
+$('#rndLook').addEventListener('click',wpRandomLook);
+$('#wpRandomLook').addEventListener('click',wpRandomLook);
 $('#nameIn').addEventListener('input',()=>{ $('#cPrevName').textContent=$('#nameIn').value.trim(); $('#nameErr').textContent=''; });
 $('#cancelCreate').addEventListener('click',()=>{ const ed=EDITLK; $('#create').classList.remove('on'); endLook(); if(!ed) showSelect(); });
 $('#beginBtn').addEventListener('click',()=>{ if(EDITLK){ const c=S.lc?lookCost():0; if(c>S.gold) return; S.gold-=c; S.lc=(S.lc|0)+1; S.lk=lkStr(PLK); S.vis=Object.assign({},PVIS); $('#create').classList.remove('on'); endLook(); save(); dirty=true; toast(c?`Appearance changed for ${fmt(c)} gold`:'Appearance changed',true); return; } beginNew(); });
