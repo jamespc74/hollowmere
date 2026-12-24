@@ -2157,6 +2157,65 @@ header.top{background:transparent}
  #heroBody .cs-bar .cround{width:54px;height:54px}#heroBody .cround b{font-size:.64rem}#heroBody .cround small{font-size:.57rem;line-height:1.05}#heroBody .cs-pow b{font-size:1.2rem}
 }
 
+
+/* Final Warrior polish: gentle corners and a comfortable bottom navigation gap.
+   The existing fixed mobile navigation and all controls remain functional. */
+#heroBody .wp-cscr{
+ border-radius:18px!important;overflow:hidden;
+ margin-bottom:20px!important;
+}
+#heroBody .wp-cscr .cs-top{border-radius:16px 16px 0 0}
+#heroBody .wp-cscr .cs-tb .btn,
+#heroBody .wp-cscr .wp-visibility .btn{border-radius:10px!important}
+#heroBody .wp-cscr .hfold{border-radius:13px!important;overflow:hidden}
+#heroBody .wp-cscr .cs-stage:has(.wp-mid){border-radius:14px!important;overflow:hidden}
+#heroBody .wp-cscr .wp-stage-heading{border-radius:13px 13px 0 0}
+#heroBody .wp-cscr .ct:is(.r0,.r1,.r2,.r3,.r4),
+#heroBody .wp-cscr .ct{border-radius:12px!important}
+#heroBody .wp-cscr .cs-bar .cround{border-radius:13px!important}
+#heroBody .wp-cscr .cs-bar .cs-pow{border-radius:16px!important}
+#heroBody .wp-cscr .cs-stats{border-radius:12px;overflow:hidden}
+#heroBody .wp-cscr .csx{border-radius:8px}
+#heroBody .wp-cscr .cs-btns .cpill{border-radius:14px!important}
+#create.wp-create .cc-panel,#create.wp-create .cc-stage{border-radius:16px!important;overflow:hidden}
+#create.wp-create .cc-tab,#create.wp-create .cc-btn,#create.wp-create .cc-foot button,
+#create.wp-create .wp-random-btn,#create.wp-create .sgb,#create.wp-create .cc-tog{border-radius:11px!important}
+@media(max-width:1099px){
+ body:has(#heroBody .wp-cscr) #bnav.bnav{
+   position:fixed;top:auto;left:0;right:0;bottom:0;
+   border-radius:15px 15px 0 0;box-shadow:0 -5px 20px #000a;
+ }
+ body:has(#heroBody .wp-cscr) .page.win{
+   padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important;
+   scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px));
+ }
+}
+@media(max-width:600px){
+ #heroBody .wp-cscr .cs-top{padding:8px 10px 6px;gap:4px}
+ #heroBody .wp-cscr .cs-id{gap:7px;margin-bottom:3px}
+ #heroBody .wp-cscr .cs-crest{width:53px;height:53px;flex-basis:53px}
+ #heroBody .wp-cscr .cs-tb{gap:4px}
+ #heroBody .wp-cscr .cs-tb .btn{min-height:34px;padding:5px 3px}
+ #heroBody .wp-cscr .hfold{margin:5px 6px!important}
+ #heroBody .wp-cscr .hfold summary{padding:6px 9px}
+ #heroBody .wp-cscr .cs-stage:has(.wp-mid){margin:4px 6px;padding:0 5px 4px;gap:3px}
+ #heroBody .wp-cscr .wp-stage-heading{margin:0 -5px 1px;padding:4px 8px}
+ #heroBody .wp-cscr .wp-visibility .btn{min-height:29px;padding:4px 6px}
+ #heroBody .wp-cscr .cs-mid.wp-mid .wp-doll{max-height:31.5dvh}
+ #heroBody .wp-cscr .cs-col{gap:4px}
+ #heroBody .wp-cscr .cs-stage .ct{width:clamp(46px,15.4vw,65px)}
+ #heroBody .wp-cscr .cs-bar{padding:4px 7px 6px;gap:5px}
+ #heroBody .wp-cscr .cs-bar .cround{padding:5px 3px}
+ #heroBody .wp-cscr .cs-stats{margin:3px 6px 6px;padding:5px 5px;gap:4px 2px}
+ #heroBody .wp-cscr .csx{padding:3px 1px}
+ #heroBody .wp-cscr .cs-btns{padding:5px 7px 8px;gap:5px}
+ #heroBody .wp-cscr .cs-btns .cpill{min-height:42px}
+}
+@media(max-width:600px) and (max-height:700px){
+ #heroBody .wp-cscr .cs-mid.wp-mid .wp-doll{max-height:29dvh}
+ #heroBody .wp-cscr .cs-stage .ct{width:clamp(44px,15vw,57px)}
+}
+
 </style>
 
 <header class="top">
