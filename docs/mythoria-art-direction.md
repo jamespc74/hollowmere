@@ -28,7 +28,7 @@ These swatches describe lighting/material roles, not flat fills for painted asse
 - Character art fits fully in an equipment stage, including both weapons, with breathing room and sharp detail on small phones. Item slots depict the actual object only at aligned sizes.
 
 ## Environments, beasts and magic
-- Dedicated character sanctuary: moonlit stone, ruins, atmospheric teal-blue light, small warm embers and a gold rune aura; uncluttered floor, dark edges.
+- Dedicated character sanctuary: a stormy medieval castle courtyard, crenellated charcoal-stone towers and Gothic arches, cool slate-blue moonlight, warm torchlight, fog, embers and a gold rune aura. Uncluttered stone-paved floor and quiet dark edges. No saturated forest-green or teal cast in the character showcase; teal remains available for biome lighting and magical effects.
 - Zone environments retain biome identity, but share the same value range, lighting quality, texture sharpness and art direction. Warm lava, green forest, frost blue and other biome colors belong to the world and spell effects, not unrelated UI themes.
 - Make combat effects clear and purposeful; preserve visual readability around HP bars, damage, targets and party members.
 
