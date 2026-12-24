@@ -374,6 +374,25 @@
  box-shadow:inset 0 0 0 2px #07121b,inset 0 0 0 3px #87bed136,0 3px 8px #000b!important;
 }
 .wp-cscr .ct::before,.wp-cscr .ct::after{border-color:color-mix(in srgb,var(--rc,#df9a31) 70%,#9dc5d7)}
+
+/* Warrior appearance gallery: exact pack portraits, one selected body from the active race. */
+#create.wp-create .cc-sec[data-cct="look"]>#lkG,#create.wp-create .cc-sec[data-cct="look"]>.cc-h:first-child{display:none!important}
+#create.wp-create .wp-random-card{padding:12px!important;margin:6px 0 0!important;border:1px solid #4c6675!important;background:linear-gradient(145deg,#132b3b,#101d29)!important;border-radius:14px!important;text-align:left!important;box-shadow:inset 0 0 0 1px #091824!important}
+#create.wp-create .wp-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#create.wp-create .wp-gallery-head .wp-look-label{color:#ffc977;font-size:.78rem;letter-spacing:.07em}
+#create.wp-create .wp-gallery-head p{margin:3px 0 6px;font-size:.73rem;color:#9fb9ca}
+#create.wp-create .wp-random-btn{width:auto!important;min-height:36px!important;border-radius:9px!important;background:linear-gradient(#284154,#11212e)!important;border:1px solid #557184!important;color:#e0edf2!important;padding:5px 10px!important;font:700 .76rem system-ui!important;white-space:nowrap}
+#create.wp-create .wp-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:6px}
+#create.wp-create .wp-gallery-card{position:relative;overflow:hidden;border:1px solid #3c596a;background:linear-gradient(#263d4d,#111e2b);border-radius:10px;padding:0;color:#b5c9d6;min-width:0;text-align:center;cursor:pointer;box-shadow:0 2px 6px #0004}
+#create.wp-create .wp-gallery-card.on{border:2px solid #ffc96a;box-shadow:0 0 0 1px #cc9a4e,inset 0 0 12px #dca44522}
+#create.wp-create .wp-gallery-photo{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;overflow:hidden;min-height:36px;padding:0;background:radial-gradient(ellipse,#354c5d,#0d1926)}
+#create.wp-create .wp-gallery-photo img{width:100%;height:100%;object-fit:contain;display:block}
+#create.wp-create .wp-gallery-caption{font:600 .66rem system-ui;white-space:nowrap;display:block;padding:6px 2px;background:#10202b}
+#create.wp-create .wp-gallery-card.on .wp-gallery-caption{color:#ffd083}
+#create.wp-create .wp-gallery-check{position:absolute;top:5px;right:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffcc72;color:#10222f;font:bold 12px system-ui}
+#create.wp-create .wp-gallery-help{color:#a9bccc!important;margin:9px 0 0!important;font-size:.73rem!important;line-height:1.35}
+@media(max-width:760px){#create.wp-create:has(.cc-tab.on[data-cct="look"]) .cc-main{grid-template-rows:40dvh minmax(0,1fr)}#create.wp-create:has(.cc-tab.on[data-cct="look"]) #cPrev .wp-doll{max-height:calc(40dvh - 48px)}}
+@media(max-width:360px){#create.wp-create .wp-gallery{gap:4px}#create.wp-create .wp-gallery-card .wp-gallery-caption{font-size:.57rem}#create.wp-create .wp-random-card{padding:8px!important}#create.wp-create:has(.cc-tab.on[data-cct="look"]) .cc-main{grid-template-rows:35dvh minmax(0,1fr)}#create.wp-create:has(.cc-tab.on[data-cct="look"]) #cPrev .wp-doll{max-height:calc(35dvh - 48px)}}
 </style></head><body>
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
@@ -2495,7 +2514,7 @@ header.top{background:transparent}
       <div class="cc-panel">
         <nav class="cc-tabs" id="ccTabs" role="tablist"></nav>
         <section class="cc-sec cs-cl" data-cct="cls"><div class="cc-cls" id="clsPick"></div><div class="cc-info" id="clsInfo"></div><h3 class="cc-h">Race</h3><div class="cc-fac cc-race" id="facPick"></div><div class="cc-info" id="raceInfo"></div></section>
-        <section class="cc-sec" data-cct="look"><h3 class="cc-h">Body</h3><div class="seg" id="lkG"></div><div class="wp-random-card"><div class="wp-look-label">YOUR WARRIOR</div><p>Keep your chosen body and race. Roll a new face and hairstyle until you find one you like.</p><button type="button" id="wpRandomLook" class="btn wp-random-btn">↻ &nbsp; Random Look</button></div><h3 class="cc-h">Skin</h3><div class="sw" id="lkSk"></div><h3 class="cc-h">Hair</h3><div class="seg" id="lkHs"></div><div class="sw" id="lkHc" style="margin-top:8px"></div><h3 class="cc-h">Eyes</h3><div class="sw" id="lkEc"></div></section>
+        <section class="cc-sec" data-cct="look"><h3 class="cc-h">Body</h3><div class="seg" id="lkG"></div><div class="wp-random-card"><div class="wp-gallery-head"><div><div class="wp-look-label">APPEARANCE GALLERY</div><p id="wpGalleryRace"></p></div><button type="button" id="wpRandomLook" class="btn wp-random-btn">↻ Random</button></div><div id="wpGallery" class="wp-gallery" role="group" aria-label="Choose Warrior appearance"></div><p class="wp-gallery-help">Tap a portrait to preview. Your equipped gear and progress stay intact.</p></div><h3 class="cc-h">Skin</h3><div class="sw" id="lkSk"></div><h3 class="cc-h">Hair</h3><div class="seg" id="lkHs"></div><div class="sw" id="lkHc" style="margin-top:8px"></div><h3 class="cc-h">Eyes</h3><div class="sw" id="lkEc"></div></section>
         <section class="cc-sec" data-cct="gear"><h3 class="cc-h">Armor color</h3><div class="sw" id="lkOd"></div><div id="lkCos"></div><h3 class="cc-h">Display</h3><div class="cc-vis" id="lkVis"></div><p class="kmut">Hide your helmet or hood to show your face, or hide armor to show the clothes beneath. You can change this any time on the Hero page.</p></section>
         <section class="cc-sec cs-nm" data-cct="name"><h3 class="cc-h"><label for="nameIn">Hero name</label></h3><input id="nameIn" type="text" maxlength="14" placeholder="Name your hero" autocomplete="off" spellcheck="false"><p class="bad" id="nameErr" role="status" style="margin:6px 0 0;min-height:1.2em;font-size:.88rem"></p><div class="cc-sum" id="ccSum"></div></section>
         <footer class="cc-foot"><button class="btn" id="ccPrev" type="button">Back</button><button class="btn" id="ccNext" type="button">Next</button><button class="btn cc-go" id="beginBtn" type="button">Begin the journey</button></footer>
@@ -9811,10 +9830,10 @@ function wpCoherent(c,opt={}){
 }
 
 function wpCreate(pickCls,pickRace,lk,vis){
- if(!WARRIOR_PREVIEW||!WARRIOR_PAPER||pickCls!=='warrior'||SKINS[vis.skin])return '';
+ if(!WARRIOR_PREVIEW||!WARRIOR_PAPER||pickCls!=='warrior'||(CCT!=='look'&&SKINS[vis.skin]))return '';
  const gear=EDITLK&&S&&S.cls==='warrior'?S.gear:Object.fromEntries(['head','chest','legs','feet','weapon'].map(k=>[k,{r:2,t:0,st:1,name:k==='weapon'?"Initiate's Iron Longsword":k}]));
- const v={...vis,helm:vis.helm!==false&&CCT!=='look'};
- const c={cls:'warrior',race:pickRace,lk,fac:pickFac,stance:EDITLK&&S&&(S.stance==='shield'||S.stance==='2h')?S.stance:'2h',vis:v,gear};const opt={creation:true,zoom:CCT==='look'};return wpCoherent(c,opt);
+ const v={...vis,helm:vis.helm!==false&&CCT!=='look',skin:CCT==='look'?'':vis.skin};
+ const c={cls:'warrior',race:pickRace,lk,fac:pickFac,stance:EDITLK&&S&&(S.stance==='shield'||S.stance==='2h')?S.stance:'2h',vis:v,gear};const opt={creation:true,zoom:false};return wpCoherent(c,opt);
 }
 
 function wpArt(c){return wpCoherent(c);}
@@ -10669,11 +10688,23 @@ function endLook(){ EDITLK=false; $('#create').classList.remove('looks'); $('#cT
 let CCT='cls', PVIS={helm:true,armor:true};
 const CCTABS=[['cls','Class'],['look','Appearance'],['gear','Armor'],['name','Name']];
 const CLSX={warrior:['Tank / melee','Plate armor, greatsword'],mage:['Ranged caster','Cloth robes, arcane staff'],priest:['Healer / caster','Holy vestments, sceptre'],rogue:['Melee / crits','Leather, twin daggers'],ranger:['Ranged physical','Leather, longbow'],warlock:['Caster / drain','Fel robes, grimoire']};
+function wpGalleryRender(){
+ const box=$('#wpGallery');
+ if(!(WARRIOR_PREVIEW&&WARRIOR_PAPER&&pickCls==='warrior'&&CCT==='look')){box.innerHTML='';return;}
+ const race=RACES[pickRace]?pickRace:'human';$('#wpGalleryRace').textContent=raceN(race)+' · 4 curated looks';
+ const choices=[['m',0,'Male · Look 1'],['m',1,'Male · Look 2'],['f',0,'Female · Look 1'],['f',1,'Female · Look 2']];
+ box.innerHTML=choices.map(([g,i,n])=>{
+  const key=race+g,ready=wpEnsurePack(key),art=ready&&WARRIOR_PAPER.coherent[key]?.[i]?.portrait?.[1],on=PLK.g===g&&PLK.hs%2===i;
+  return `<button type="button" class="wp-gallery-card${on?' on':''}" data-wp-look="${g}:${i}" aria-label="${esc(raceN(race)+' '+n)}" aria-pressed="${on}" ${art?'':'disabled'}><span class="wp-gallery-photo">${art?`<img src="${wpUrl(art.data)}" alt="">`:'<small>Loading…</small>'}</span><span class="wp-gallery-caption">${g==='m'?'Male':'Female'} <b>0${i+1}</b></span>${on?'<span class="wp-gallery-check" aria-hidden="true">✓</span>':''}</button>`;
+ }).join('');
+}
+$('#wpGallery').addEventListener('click',e=>{const b=e.target.closest('[data-wp-look]');if(!b||b.disabled||pickCls!=='warrior')return;const [g,i]=b.dataset.wpLook.split(':');PLK={...PLK,g,hs:+i};renderCreate();$('#wpGallery [aria-pressed=true]')?.focus({preventScroll:true});});
 function renderCreate(){
  const tabs=EDITLK?CCTABS.filter(t=>t[0]==='look'||t[0]==='gear'):CCTABS; if(!tabs.some(t=>t[0]===CCT)) CCT=tabs[0][0];
  $('#ccTabs').innerHTML=tabs.map(([k,l],i)=>`<button type="button" role="tab" class="cc-tab${CCT===k?' on':''}" aria-selected="${CCT===k}" data-cct="${k}"><i>${i+1}</i>${l}</button>`).join('');
  document.querySelectorAll('#create .cc-sec').forEach(x=>x.hidden=x.dataset.cct!==CCT);
  const sw=(key,arr,names,cur,css)=>arr.map((c,i)=>`<button type="button" class="swb${cur===i?' on':''}" data-lk="${key}:${i}" aria-pressed="${cur===i}" aria-label="${names[i]}" title="${names[i]}" style="${css(c,i)}"></button>`).join('');
+ wpGalleryRender();
  $('#lkG').innerHTML=[['m','Male'],['f','Female']].map(([k,n])=>`<button type="button" class="sgb" aria-pressed="${PLK.g===k}" data-lk="g:${k}">${n}</button>`).join('');
  $('#lkHs').innerHTML=HSTY[PLK.g].map((n,i)=>`<button type="button" class="sgb" aria-pressed="${PLK.hs===i}" data-lk="hs:${i}">${n}</button>`).join('');
  $('#lkHc').innerHTML=sw('hc',HAIRC,HAIRN,PLK.hc,c=>`background:${c}`);
