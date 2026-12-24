@@ -39,3 +39,5 @@ These swatches describe lighting/material roles, not flat fills for painted asse
 - This direction is the standard for future art work. Existing live screens and other zones are not automatically recolored: roll out matched, reviewed upgrades in stages.
 
 - Round the hero card, inset equipment area, gear slots and controls. Use a compact clear name header without the legacy cartoon crest; earned crests remain available in existing profile contexts. On phones pin the navigation bar at the viewport bottom and leave a visible buffer above it; shorter phones must scroll completely clear of the bar.
+
+- Approved header layout: show name and level/class directly; one closed-by-default **Hero options** disclosure contains subclass, season, journal, switch hero, race/combat style, and helm/armor display toggles. Preserve original control actions; compact equipment heading displays current combat style. Keep the larger art, stats, and actions clear of the pinned bottom navigation. This is the pattern for future classes. Verified by the hero options smoke test.
