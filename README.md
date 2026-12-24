@@ -2,7 +2,7 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Cloudflare Pages.
 
-Current version: 290
+Current version: 291
 
 Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
 
@@ -25,3 +25,5 @@ Gear protection checks: `node tests/gear-protection-unit.cjs` and `CHROMIUM_PATH
 Gear comparison checks: `CHROMIUM_PATH=/path/to/chromium node tests/gear-comparison-smoke.cjs`. Tests full-loadout estimates, set gains/losses, transferred cores, trade-off protection, and phone/desktop layout. No production data or leaderboard formula changes.
 
 Crafting probability checks: `node tests/crafting-odds-unit.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/crafting-odds-smoke.cjs`. Tests 700,000 offline rarity rolls and actual phone/desktop labels, including the catalyst toggle and exhaustion. Set `BASELINE` to the prior HTML to verify generator source is unchanged.
+
+Zone 1 battle art: `CHROMIUM_PATH=/path/to/chromium node tests/zone1-art-smoke.cjs` (Playwright). Checks all seven Emberfall creatures, image decoding, combat animations, and reversion outside the starting zone. Set `PREVIEW_DIR` to save iPhone-sized screenshots. Eight compressed WebP assets are embedded in the standalone build; no additional network calls or gameplay changes.
