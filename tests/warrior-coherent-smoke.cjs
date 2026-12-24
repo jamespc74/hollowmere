@@ -12,6 +12,7 @@ const hook=[
 "upgrade(k){S.up.hone=10000;S.up.plate=10000;S.up.core=10000;S.up.shard=10000;S.gold=100000000;const it=S.gear[k],before=it.t;const ok=doUp(it);renderPage();return {ok,before,after:it.t};},",
 "look(race,sex,preset,stance,helm=true,armor=true){S.race=race;S.lk=sex+'1'+preset+'100';S.stance=stance;S.vis={helm,armor};renderPage();},",
 "vis(k,on){S.vis[k]=on;renderPage();},",
+"cosmetic(k){S.vis.skin=k;renderPage();},",
 "creation(race,g,hs=0){EDITLK=false;pickCls='warrior';pickRace=race;pickFac='dawn';PLK=lkParse(g+'1'+hs+'100');PVIS={helm:true,armor:true};CCT='look';$('#create').classList.add('on');renderCreate();},",
 "wardrobe(){openLook();},",
 "close(){endLook();$('#create').classList.remove('on');renderPage();},",
@@ -60,6 +61,9 @@ for(const [width,height] of [[390,844],[320,568],[1280,800]]){
  await page.evaluate(()=>{__wcTest.close();__wcTest.look('human','m',0,'2h',false,true);__wcTest.all(2);__wcTest.wardrobe();});
  await creator.waitFor();const before=await page.evaluate(()=>__wcTest.state());await page.locator('#wpRandomLook').click();assert.deepEqual(await page.evaluate(()=>__wcTest.state()),before);await page.locator('#beginBtn').evaluate(e=>e.click());await page.waitForTimeout(150);
  const after=await page.evaluate(()=>__wcTest.state());assert.notEqual(after.lk,before.lk);assert.deepEqual(after.gear,before.gear);assert.equal(after.race,before.race);
+ // Preserve already-owned cosmetic appearances instead of silently replacing them.
+ await page.evaluate(()=>__wcTest.cosmetic('blood'));assert.equal(await page.locator('.wp-mid .wp-coherent').count(),0);assert.equal((await page.evaluate(()=>__wcTest.state())).vis.skin,'blood');
+ await page.evaluate(()=>__wcTest.cosmetic(undefined));await hero.waitFor();assert.deepEqual((await page.evaluate(()=>__wcTest.state())).gear,after.gear);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
  const stageHead=await page.locator('.wp-stage-heading').boundingBox(),stageArt=await hero.boundingBox();assert(stageArt.y>=stageHead.y+stageHead.height-2);
  assert.deepEqual(errors,[]);console.log(width+'x'+height+' passed: actual gear upgrades, random looks, all '+m.count+' body/stance/tier/helm combinations, palette layout and persisted wardrobe.');await page.close();
