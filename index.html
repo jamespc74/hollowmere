@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.cs-stage:has(.wp-mid){grid-template-columns:auto minmax(0,1fr) auto;align-items:center;background:radial-gradient(ellipse 46% 10% at 50% 92%,#72432b77,transparent 80%),radial-gradient(ellipse 65% 90% at 50% 42%,#ad8d6435,transparent 75%);}
+.cs-mid.wp-mid .wp-doll{width:100%;height:auto;max-width:320px;aspect-ratio:540/887;display:block;filter:drop-shadow(0 7px 5px #000c)}
+.cs-mid.wp-mid{align-self:center}
+.ct .wp-icon{width:86%;height:72%;align-self:start;justify-self:center;margin-top:3px;overflow:hidden} .cseq-i .wp-icon{width:30px;height:30px} #cPrev .wp-doll{height:100%;width:100%;max-height:72vh;max-width:100%;} @media(max-width:760px){#cPrev .wp-doll{max-height:calc(34dvh - 64px);height:100%;width:100%;} #cPrev:has(.wp-doll){min-height:0;}}
+</style></head><body>
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
@@ -9178,12 +9183,185 @@ const stFmt=(k,v)=>k==='crit'?(v*100).toFixed(1)+'%':fmt(Math.round(v));
 const stDelta=(k,d)=>k==='crit'?(d>0?'+':'')+(d*100).toFixed(1)+'%':(d>0?'+':'')+fmt(Math.round(d));
 function stCmpHTML(a,b,title){ const rows=STK.map(([k,l])=>{ const d=b[k]-a[k], big=k==='crit'?Math.abs(d)>=.0005:Math.abs(d)>=.5; return `<div class="stc${big?(d>0?' up':' dn'):''}"><span>${l}</span><b class="num">${stFmt(k,a[k])}</b><i>&rarr;</i><b class="num to">${stFmt(k,b[k])}</b><em class="num">${big?stDelta(k,d):'&ndash;'}</em></div>`; }).join('');
  return `<div class="stcmp"><p class="stct">${title}</p>${rows}</div>`; }
+// Preview-only Warrior paper doll. No saves or game mechanics are changed.
+let WARRIOR_PAPER=null;
+const WARRIOR_URLS=new Map();
+function wpUrl(src){
+ if(!WARRIOR_URLS.has(src)){const raw=atob(src.slice(src.indexOf(',')+1)),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));WARRIOR_URLS.set(src,URL.createObjectURL(new Blob([bytes],{type:'image/webp'})));}
+ return WARRIOR_URLS.get(src);
+}
+const WARRIOR_PREVIEW=new URLSearchParams(location.search).get('warriorPrototype')==='1';
+if(WARRIOR_PREVIEW){
+ const art=document.createElement('script');art.src='warrior-art.js';
+ art.onload=()=>{WARRIOR_PAPER=window.MYTHORIA_WARRIOR_ART;delete window.MYTHORIA_WARRIOR_ART;if(entered&&PAGE==='hero')renderPage();if($('#create').classList.contains('on'))renderCreate();};
+ art.onerror=()=>console.warn('Warrior illustrated preview unavailable; original appearance retained.');
+ document.head.appendChild(art);
+}
+function wpTier(it){if(!it)return 0;const r=Number(it.r)||0,t=Number(it.t)||0;return r>=4||t>=5?3:it.st&&t<2?1:r>=2||t>=2?2:1;}
+function wpWeaponKind(it){const n=String(it&&it.name||'').toLowerCase();return n.includes('greatsword')?'greatsword':n.includes('broadsword')?'broadsword':'longsword';}
+function wpBladeSize(kind,t){const h=(t===3?438:400)*(kind==='greatsword'?1.06:kind==='broadsword'?.88:1);return {h,wide:kind==='broadsword'?1.33:kind==='greatsword'?1.12:1};}
+function wpEnabled(c){return WARRIOR_PREVIEW&&WARRIOR_PAPER&&c&&c.cls==='warrior'&&(c.stance==='shield'||c.stance==='2h');}
+function wpParts(c){
+ const vs=c.vis||{},g=c.gear||{};
+ return {head:vs.helm===false?0:wpTier(g.head),chest:vs.armor===false?0:wpTier(g.chest),legs:vs.armor===false?0:wpTier(g.legs),feet:vs.armor===false?0:wpTier(g.feet),weapon:wpTier(g.weapon),shield:c.stance==='shield'?Math.max(1,wpTier(g.weapon)):0};
+}
+function wpBodyImage(t,id,head=false){const p=head&&t?WARRIOR_PAPER.head[t]:WARRIOR_PAPER.body[t];return '<image id="'+id+'" href="'+wpUrl(p.data)+'" x="'+p.x+'" y="0" width="'+p.w+'" height="'+p.h+'" preserveAspectRatio="none"/>';}
+const WP_HEAD='M178 0 H355 V139 L332 151 L316 182 H224 L210 153 L178 140 Z';
+function wpHeldBlade(t,kind,wx,wy,sc,hFactor=1,orc=false,skinFilter=''){
+ const a=WARRIOR_PAPER.heldSword[t],scale=sc*2.2,nd='wpHeld'+(gid++),id1=nd+'top',id2=nd+'blade',id3=nd+'skin',filter=nd+'orc';
+ // The whole grip, crossguard and blade are cut from one illustration.
+ // Stretch ONLY along the sword axis below the guard, keeping its cross-section and join aligned.
+ const joinX=a.tip+205,joinY=356,ux=-.49,uy=.872,stretch=(kind==='greatsword'?1.84:kind==='broadsword'?1.38:1.62)+(t===3?.12:0),k=stretch-1;
+ const A=1+k*ux*ux,B=k*ux*uy,D=1+k*uy*uy,E=joinX-A*joinX-B*joinY,F=joinY-B*joinX-D*joinY;
+ const y1=joinY+(0-joinX)*(-ux/uy),y2=joinY+(724-joinX)*(-ux/uy);
+ const defs='<defs><clipPath id="'+id1+'"><path d="M0 0 H724 V'+(y2+2)+' L0 '+(y1+2)+' Z"/></clipPath><clipPath id="'+id2+'"><path d="M0 '+(y1-2)+' L724 '+(y2-2)+' V724 H0Z"/></clipPath><filter id="'+filter+'"><feColorMatrix type="matrix" values=".73 .14 .02 0 .00 .11 .86 .03 0 .025 .12 .16 .43 0 .0 0 0 0 1 0"/></filter><clipPath id="'+id3+'"><path d="M'+(a.anchor-32)+' 4 L'+(a.anchor+53)+' 33 L'+(a.anchor-9)+' 84 L'+(a.anchor-26)+' 127 L'+(a.anchor+9)+' 170 L'+(a.anchor-15)+' 222 L'+(a.anchor-55)+' 264 L'+(a.anchor-124)+' 246 L'+(a.anchor-137)+' 186 L'+(a.anchor-99)+' 91 Z"/></clipPath></defs>';
+ const img='<image href="'+wpUrl(a.data)+'" width="724" height="724"/>';
+ const top='<g clip-path="url(#'+id1+')">'+img+'</g>';
+ const blade='<g transform="matrix('+[A,B,B,D,E,F].join(' ')+')"><g clip-path="url(#'+id2+')">'+img+'</g></g>';
+ const tint=skinFilter?wpMasked({...a,x:0,y:0,w:724,h:724},'skin',nd,skinFilter):orc?'<g clip-path="url(#'+id3+')" filter="url(#'+filter+')">'+img+'</g>':'';
+ const art='<g data-slot="weapon" data-weapon-kind="'+kind+'" data-art-tier="'+t+'" data-grip-tier="'+t+'" width="'+(724*scale)+'" height="'+(724*scale*stretch)+'" transform="translate('+wx+' '+wy+') rotate(-13) scale('+scale+') translate('+(-a.anchor)+' -26)">'+defs+blade+top+tint+'</g>';
+ return {blade:art,hold:''};
+}
+function wpStandingSword(t,kind,cx,gy,hBase,handTop,lowerFist){
+ if(!t)return '';
+ const a=WARRIOR_PAPER.sword[t],h=hBase*(kind==='greatsword'?1.035:kind==='broadsword'?.925:1),w=h*a.w/a.h*(kind==='broadsword'?1.18:kind==='greatsword'?1.05:1),y=gy-.245*h;
+ const id='wpStand'+(gid++);
+ const img='<image href="'+wpUrl(a.data)+'" x="'+(cx-w/2)+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none"/>';
+ // Both actual hands are painted on top of the leather grip. Only the portions above and below them are weapon layers.
+ return '<defs><clipPath id="'+id+'"><path d="M-100 0 H1000 V'+handTop+' H-100Z M-100 '+lowerFist+' H1000 V1200 H-100 Z"/></clipPath></defs><g data-slot="weapon" data-weapon-kind="'+kind+'" data-art-tier="'+t+'" data-grip-tier="'+t+'" clip-path="url(#'+id+')">'+img+'</g>';
+}
+function wpTwoArt(c){
+ const p=wpParts(c),id='wp2'+(++gid),B=t=>id+'b'+t,C=k=>id+k,U=(t,k)=>'<use href="#'+B(t)+'" clip-path="url(#'+C(k)+')" data-slot="'+k+'" data-art-tier="'+t+'"/>';
+ const hem=[383,528,506,550][p.chest], chest='M0 0 H540 V'+hem+' H0 Z '+WP_HEAD;
+ const defs='<defs>'+Array.from(new Set([p.head,p.chest,p.legs,p.feet])).map(t=>{let a=WARRIOR_PAPER.twoBody[t];return '<image id="'+B(t)+'" href="'+wpUrl(a.data)+'" x="'+a.x+'" y="0" width="'+a.w+'" height="'+a.h+'"/>';}).join('')+
+ '<clipPath id="'+C('head')+'"><path d="'+WP_HEAD+'"/></clipPath><clipPath id="'+C('chest')+'"><path clip-rule="evenodd" d="'+chest+'"/></clipPath><clipPath id="'+C('legs')+'"><path d="M0 348 H540 V668 H0 Z"/></clipPath><clipPath id="'+C('feet')+'"><path d="M0 657 H540 V887 H0 Z"/></clipPath></defs>';
+ const a=WARRIOR_PAPER.twoBody[p.chest],sword=wpStandingSword(p.weapon,wpWeaponKind(c.gear.weapon),a.handx,390,610,267,371);
+ return '<svg viewBox="0 0 540 887" class="wp-doll wp-two" aria-label="Two-handed Warrior prototype" role="img">'+defs+U(p.legs,'legs')+U(p.feet,'feet')+U(p.chest,'chest')+U(p.head,'head')+sword+'</svg>';
+}
+function wpOldArt(c){
+ if(c.stance==='2h')return wpTwoArt(c);
+ const p=wpParts(c),id='wp'+(gid++),B=i=>id+'b'+i,H=id+'head',C=k=>id+'c'+k,U=(t,k)=>'<use href="#'+(k==='head'?H:B(t))+'" clip-path="url(#'+C(k)+')" data-slot="'+k+'" data-art-tier="'+t+'"/>';
+ const y=[383,506,492,535][p.chest];
+ const chest='M0 0 H540 V490 H389 V'+y+' H153 V490 H0 Z '+WP_HEAD+(p.weapon?' M64 424 H157 V497 H64Z':'');
+ const defs='<defs>'+Array.from(new Set([p.head,p.chest,p.legs,p.feet])).map(t=>wpBodyImage(t,B(t))).join('')+wpBodyImage(p.head,H,true)+
+  '<clipPath id="'+C('head')+'"><path d="'+WP_HEAD+'"/></clipPath>'+
+  '<clipPath id="'+C('chest')+'"><path clip-rule="evenodd" d="'+chest+'"/></clipPath>'+
+  '<clipPath id="'+C('legs')+'"><path d="M152 348 H390 V495 H463 V667 H78 V495 H152 Z"/></clipPath>'+
+  '<clipPath id="'+C('feet')+'"><path d="M0 657 H540 V887 H0Z"/></clipPath></defs>';
+ let sword='',shield='',grip='';
+ if(p.weapon){const k=wpHeldBlade(p.weapon,wpWeaponKind(c.gear.weapon),107,419,.15);sword=k.blade;grip=k.hold;}
+ if(p.shield){const a=WARRIOR_PAPER.shield[p.shield],w=p.shield===3?177:164,h=w*a.h/a.w;
+ shield='<image data-slot="shield" data-art-tier="'+p.shield+'" href="'+wpUrl(a.data)+'" x="'+(426-w/2)+'" y="'+(450-h*.48)+'" width="'+w+'" height="'+h+'" transform="rotate(-6 426 450)"/>';}
+ return '<svg viewBox="0 0 540 887" class="wp-doll" aria-label="Equipment-aware Warrior prototype" role="img">'+defs+U(p.legs,'legs')+U(p.feet,'feet')+sword+U(p.chest,'chest')+U(p.head,'head')+grip+shield+'</svg>';
+}
+function wpIcon(it){
+ const t=wpTier(it),k=it.slot;
+ if(!t)return itemSVG(it,56);
+ const start='<svg class="isv wp-icon" viewBox="0 0 64 64" data-icon-slot="'+k+'" data-art-tier="'+t+'" aria-hidden="true">',end='</svg>';
+ if(k==='weapon'){const a=WARRIOR_PAPER.sword[t],kind=wpWeaponKind(it),sz=wpBladeSize(kind,t),ratio=a.w/a.h*sz.wide,ang=43*Math.PI/180,si=Math.sin(ang),co=Math.cos(ang),h=58/Math.max(co+ratio*si,si+ratio*co),w=h*ratio;
+  return start+'<image href="'+wpUrl(a.data)+'" x="'+(32-w/2)+'" y="'+(32-h/2)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" transform="rotate(43 32 32)"/>'+end;}
+ const map={head:'headIcon',trinket:'trinket',chest:'chestIcon',legs:'legsIcon',feet:'feetIcon'},a=WARRIOR_PAPER[map[k]]&&WARRIOR_PAPER[map[k]][t];
+ if(!a)return itemSVG(it,56);
+ return start+'<image href="'+wpUrl(a.data)+'" x="3" y="3" width="58" height="58" preserveAspectRatio="xMidYMid meet"/>'+end;
+}
+
+// Common illustrated paper-doll renderer for all standard Warrior appearances.
+// All changes are presentation-only; look, gear and stats still come from the existing game state.
+function wpRgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);}
+function wpMix(a,b,t){return a.map((x,i)=>x*(1-t)+b[i]*t);}
+function wpSkinColor(look,race){
+ let v=wpRgb(SKINC[look.sk]);
+ if(race==='orc')v=wpMix(v,wpRgb('#6a8448'),.55);
+ if(race==='elf')v=wpMix(v,wpRgb('#f6eee4'),.25);
+ return v;
+}
+function wpColorFilter(id,rgb,contrast=.82,mid=.56,mult=.82){
+ const x=rgb.map(v=>v*mult-mid*contrast);
+ const lum=[.2126*contrast,.7152*contrast,.0722*contrast];
+ const rows=x.map(off=>[...lum,0,off].map(v=>v.toFixed(4)).join(' '));
+ return '<filter id="'+id+'" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="'+rows.join(' ')+' 0 0 0 1 0"/></filter>';
+}
+function wpImg(a,id=''){return '<image '+(id?'id="'+id+'" ':'')+'href="'+wpUrl(a.data)+'" x="'+(a.x||0)+'" y="'+(a.y||0)+'" width="'+a.w+'" height="'+a.h+'" preserveAspectRatio="none"/>';}
+function wpMask(a,kind,id){
+ if(!a[kind])return '';
+ return '<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000" style="mask-type:alpha"><image href="'+wpUrl(a[kind])+'" x="'+(a.x||0)+'" y="'+(a.y||0)+'" width="'+a.w+'" height="'+a.h+'" preserveAspectRatio="none"/></mask>';
+}
+function wpMasked(a,kind,id,filter){
+ if(!a[kind]||!filter)return '';
+ const maskid=id+kind;
+ return '<defs>'+wpMask(a,kind,maskid)+'</defs><g mask="url(#'+maskid+')" filter="url(#'+filter+')">'+wpImg(a)+'</g>';
+}
+function wpTintedBody(a,id,filters){
+ // Dye overlays the body illustration only; exposed hands and forearms use a distinct skin mask.
+ return '<g id="'+id+'">'+wpImg(a)+wpMasked(a,'dye',id,filters.dye)+wpMasked(a,'skin',id,filters.skin)+'</g>';
+}
+function wpCustomHead(look,race,id,filters,neckX,neckY){
+ const a=WARRIOR_PAPER.customHeads[race+look.g][look.hs],h=(look.g==='f'?192:195),w=h*a.w/a.h;
+ const b={...a,x:neckX-w*a.neck,y:neckY-h*a.neckY,w,h};
+ return '<g data-slot="head" data-art-tier="0" data-hairstyle="'+look.hs+'" data-skin-tone="'+look.sk+'" data-hair-color="'+look.hc+'" data-eye-color="'+look.ec+'">'+wpImg(b)+wpMasked(b,'skin',id,look.sk===1?'':filters.skin)+wpMasked(b,'hair',id,filters.hair)+wpMasked(b,'eye',id,filters.eye)+'</g>';
+}
+function wpAppearance(c,opt={}){
+ const look=lkParse(c.lk),race=RACES[c.race]?c.race:'human',fm=look.g==='f',two=c.stance==='2h',p=wpParts(c),id='wpc'+(++gid),v=c.vis||{};
+ const dyeRef=SKINS[v.skin]?SKINS[v.skin].cl:DYEC[look.od]?DYEC[look.od][0]:null;
+ const f={skin:id+'skin',hair:id+'hair',eye:id+'eye',dye:dyeRef?id+'dye':''};
+ const b=(t)=>id+'b'+t,C=k=>id+k;
+ const bodies=WARRIOR_PAPER[fm?(two?'femaleTwoBody':'femaleBody'):(two?'twoBody':'body')];
+ const base=bodies[p.chest];
+ const style=(slot)=>{const it=c.gear?.[slot],up=Math.max(0,Math.min(10,Number(it?.t)||0));return up>1?' style="filter:drop-shadow(0 0 '+(.15+up*.13)+'px rgba(255,190,90,'+Math.min(.56,.06+up*.042)+'))"':'';};
+ const U=(t,k)=>'<use href="#'+b(t)+'" clip-path="url(#'+C(k)+')" data-slot="'+k+'" data-art-tier="'+t+'" data-upgrade="'+(Number(c.gear?.[k]?.t)||0)+'"'+style(k)+'/>';
+ const hem=fm?[475,517,531,546][p.chest]:two?[383,528,506,550][p.chest]:[383,506,492,535][p.chest];
+ const footY=fm?680:657,legTop=fm?360:348;
+ const hClip=fm?'M185 -20 H354 V141 L332 158 L316 181 H224 L209 158 L185 140 Z':WP_HEAD;
+ // The head slot is independent of the chest slot and can be hidden without changing stats.
+ const bodyShape=two?'M0 -50 H540 V'+hem+' H0Z':fm?'M0 -50 H540 V510 H389 V'+hem+' H153 V510 H0Z':'M0 0 H540 V490 H389 V'+hem+' H153 V490 H0Z';
+ const gripX=fm?base.rightx:107,gripY=fm?base.righty:419;
+ const gripHole=!two&&p.weapon?' M'+(gripX-33)+' '+(gripY+5)+' H'+(gripX+38)+' V'+(gripY+78)+' H'+(gripX-33)+' Z':'';
+ const noHelmetClip=fm?'M176 -40 H365 V126 Q345 145 325 152 L310 173 H230 L215 152 Q193 145 176 126Z':'M174 -40 H365 V130 Q348 148 330 154 L317 174 H223 L210 154 Q188 148 174 130Z';
+ const chest=bodyShape+' '+(p.head?hClip:noHelmetClip)+gripHole;
+ const legs=two?'M0 '+legTop+' H540 V'+(footY+12)+' H0Z':'M152 '+legTop+' H390 V500 H463 V'+(footY+12)+' H78 V500 H152Z';
+ let defs='<defs>'+wpColorFilter(f.skin,wpSkinColor(look,race),.90,.55,.84)+
+   wpColorFilter(f.hair,wpRgb(HAIRC[look.hc]),.55,.44,.87)+wpColorFilter(f.eye,wpRgb(EYEC[look.ec]),.70,.40,.90)+
+   (dyeRef?wpColorFilter(f.dye,wpRgb(dyeRef),.75,.42,.82):'')+
+   [...new Set([p.head,p.chest,p.legs,p.feet])].map(t=>wpTintedBody(bodies[t],b(t),{...f,skin:race==='human'&&look.sk===1?'':f.skin})).join('')+(!fm&&!two&&p.head?wpImg(WARRIOR_PAPER.head[p.head],id+'closedhelm'):'')+
+   '<clipPath id="'+C('head')+'"><path d="'+hClip+'"/></clipPath>'+
+   '<clipPath id="'+C('chest')+'"><path clip-rule="evenodd" d="'+chest+'"/></clipPath>'+
+   '<clipPath id="'+C('legs')+'"><path d="'+legs+'"/></clipPath>'+
+   '<clipPath id="'+C('feet')+'"><path d="M0 '+footY+' H540 V900 H0Z"/></clipPath></defs>';
+ let sword='',shield='';
+ if(p.weapon){
+   if(two){
+     sword=wpStandingSword(p.weapon,wpWeaponKind(c.gear.weapon),base.handx,fm?366:390,fm?599:610,fm?248:267,fm?352:371);
+   }else{
+     sword=wpHeldBlade(p.weapon,wpWeaponKind(c.gear.weapon),gripX,gripY,fm?.12:.15,1,false,race==='human'&&look.sk===1?'':f.skin).blade;
+   }
+ }
+ if(p.shield){
+  const a=WARRIOR_PAPER.shield[p.shield],w=(p.shield===3?177:164)*(fm?.84:1),h=w*a.h/a.w,cx=fm?421:426,cy=fm?471:450;
+  shield='<image data-slot="shield" data-art-tier="'+p.shield+'" href="'+wpUrl(a.data)+'" x="'+(cx-w/2)+'" y="'+(cy-h*.48)+'" width="'+w+'" height="'+h+'" transform="rotate(-6 '+cx+' '+cy+')"'+style('weapon')+'/>';
+ }
+ const hArt=p.head?(!fm&&!two?'<use href="#'+id+'closedhelm" clip-path="url(#'+C('head')+')" data-slot="head" data-art-tier="'+p.head+'" data-upgrade="'+(Number(c.gear?.head?.t)||0)+'"'+style('head')+'/>':U(p.head,'head')):wpCustomHead(look,race,id+'face',f,270,fm?196:194);
+ // The grips are integrated in the body layers; the weapon art is drawn below/above grips for each stance.
+ const sx=race==='orc'?1.105:race==='elf'?.92:1;
+ const view=opt.zoom?'50 -10 440 460':'0 -10 540 897';
+ const attrs=' data-preview-race="'+race+'" data-preview-sex="'+look.g+'" data-helmet="'+(p.head?'on':'off')+'" data-armor="'+(v.armor===false?'off':'on')+'" data-stance="'+c.stance+'" data-dye="'+look.od+'" data-cosmetic="'+(SKINS[v.skin]?v.skin:'')+'"';
+ return '<svg class="wp-doll'+(two?' wp-two':'')+(opt.creation?' wc-doll':'')+'"'+attrs+' viewBox="'+view+'" role="img" aria-label="'+race+' '+look.g+' Warrior, equipped gear and appearance">'+defs+
+  '<g transform="translate(270 0) scale('+sx+' 1) translate(-270 0)">'+U(p.legs,'legs')+U(p.feet,'feet')+(two?'':sword)+(p.head?'':hArt)+U(p.chest,'chest')+(p.head?hArt:'')+(two?sword:'')+shield+'</g></svg>';
+}
+function wpCreate(pickCls,pickRace,lk,vis){
+ if(!WARRIOR_PREVIEW||!WARRIOR_PAPER||pickCls!=='warrior')return '';
+ const gear=EDITLK&&S&&S.cls==='warrior'?S.gear:Object.fromEntries(['head','chest','legs','feet','weapon'].map(k=>[k,{r:2,t:0,st:1,name:k==='weapon'?"Initiate's Iron Longsword":k}]));
+ const v={...vis,helm:vis.helm!==false&&CCT!=='look'};
+ return wpAppearance({cls:'warrior',race:pickRace,lk,fac:pickFac,stance:EDITLK&&S&&(S.stance==='shield'||S.stance==='2h')?S.stance:'2h',vis:v,gear},{creation:true,zoom:CCT==='look'});
+}
+
+function wpArt(c){return wpAppearance(c);}
+
 function heroHTML(){
  const c=CLS[S.cls], st=stats(); const eq=SLK.filter(k=>S.gear[k]); const ilv=Math.round(eq.reduce((a,k)=>a+S.gear[k].ilvl,0)/SLK.length);
  const armor=SLK.filter(k=>k!=='weapon'&&k!=='trinket');
  const rn=RES[S.cls];
- const tile=k=>{ const it=S.gear[k]; if(!it) return `<div class="ct empty" aria-label="${SL[k].n}, empty"><span class="gg">${SL[k].g}</span><span class="cl">${SL[k].n}</span></div>`;
-  const t=it.t|0; return `<button type="button" class="ct r${it.r}"${tcb(it)} data-act="itemopen" data-arg="eq:${k}" aria-label="${esc(it.name)}${t?' +'+t:''}, ${SL[k].n}, item level ${it.ilvl}. Tap for stats">${t?`<i class="cplus">+${t}</i>`:''}<span class="cgem">${'<b></b>'.repeat(Math.min(5,Math.max(1,t)))}</span>${itemSVG(it,56)}<span class="clv">ilvl ${it.ilvl}</span></button>`; };
+ const wp=wpEnabled(S); const tile=k=>{ const it=S.gear[k]; if(!it) return `<div class="ct empty" aria-label="${SL[k].n}, empty"><span class="gg">${SL[k].g}</span><span class="cl">${SL[k].n}</span></div>`;
+  const t=it.t|0; return `<button type="button" class="ct r${it.r}"${tcb(it)} data-act="itemopen" data-arg="eq:${k}" aria-label="${esc(it.name)}${t?' +'+t:''}, ${SL[k].n}, item level ${it.ilvl}. Tap for stats">${t?`<i class="cplus">+${t}</i>`:''}<span class="cgem">${'<b></b>'.repeat(Math.min(5,Math.max(1,t)))}</span>${wp?wpIcon(it):itemSVG(it,56)}<span class="clv">ilvl ${it.ilvl}</span></button>`; };
  const pw=Math.round(st.dmg*6+st.hp*1.2+armorVal()*3+st.crit*1000+S.lvl*20);
  const canQ=SLK.some(k=>S.gear[k]&&canUp(S.gear[k])), tp=talPts()-talSpent();
  const P=statPack(), FL=STFL&&Date.now()-STFL.t<1600?STFL:null;
@@ -9193,13 +9371,13 @@ function heroHTML(){
   <div class="cs-top"><div class="cs-id"><span class="cs-crest hfw${isFounder()?' fdf':''}">${frameSVG(S.lvl,myTier(),S.fac)}${crestSVG({name:S.name,cls:S.cls,fac:S.fac,lvl:S.lvl})}${ascBadge(S.legacy,30)}</span><div style="min-width:0"><b>${esc(S.name)}</b>${titleOf()?`<em class="ttlx">${esc(titleOf())}</em>`:''}<span>Level ${S.lvl} ${RACES[S.race]?RACES[S.race].n+' ':''}${subOf()?`<b style="color:${subOf()[4]}">${subOf()[1]}</b> `:''}${c.n}${S.gname?` <span class="gtag">[${esc(S.gname)}]</span>`:''}${S.legacy?` &middot; Ascension ${S.legacy}`:''}${ksRating()?` &middot; Rating ${fmt(ksRating())}`:''}</span></div></div>
    <div class="cs-tb"><button class="btn sm cs-sub${S.lvl>=SUB_LVL&&!S.sub?' hot':''}" data-act="subopen" type="button" style="${subOf()?`--sc:${subOf()[4]}`:''}">${subOf()?subOf()[5]+' '+subOf()[1]:S.lvl>=SUB_LVL?'Choose subclass':'Subclass (Lv '+SUB_LVL+')'}</button><button class="btn sm cs-v${(S.vis||{}).helm===false?' off':''}" data-act="vis" data-arg="helm" type="button" aria-pressed="${(S.vis||{}).helm!==false}" title="Show or hide helmet">Helm</button><button class="btn sm cs-v${(S.vis||{}).armor===false?' off':''}" data-act="vis" data-arg="armor" type="button" aria-pressed="${(S.vis||{}).armor!==false}" title="Show or hide armor">Armor</button>${S.lvl>=CAP?`<button class="btn sm hot" data-act="page" data-arg="asc" type="button">${szLabel()}</button>`:''}<button class="btn sm" data-act="rsjournal" type="button" title="What other players did with your hero copy">&#x1F4D6; Journal${(()=>{ const n=rsList().filter(e=>e.k==='h'&&e.w&&Date.now()-e.t<7*864e5).length; return n?` (${n})`:''; })()}</button><button class="btn sm" data-act="heroes" type="button">Switch hero</button></div></div><details class="fold hfold" data-k="hero:rs"${detO('hero:rs')}><summary><b>Race${STYLES[S.cls]?' &amp; combat style':''}</b><small>${RACES[S.race]?RACES[S.race].n:'No race'}${STYLES[S.cls]?' &middot; '+(STYLES[S.cls].o.find(o=>o[0]===styleCur())||['','',''])[2]:''}${S.lvl>=CAP?' &middot; '+szLabel():''}</small></summary>${raceCard()}${styleCard()}</details>
   <div class="cs-stage"><div class="cs-col">${tile('head')}${tile('chest')}${tile('legs')}</div>
-   <div class="cs-mid"><svg viewBox="0 0 200 200" role="img" aria-label="${esc(S.name)}">${heroSVG(S.cls,S.fac,S.lk,null,myLook())}</svg></div>
+   <div class="cs-mid${wp?' wp-mid':''}">${wp?wpArt(S):`<svg viewBox="0 0 200 200" role="img" aria-label="${esc(S.name)}">${heroSVG(S.cls,S.fac,S.lk,null,myLook())}</svg>`}</div>
    <div class="cs-col">${tile('weapon')}${tile('trinket')}${tile('feet')}</div></div>
   <div class="cs-bar"><button class="cround" data-act="gotal" type="button" aria-label="Talents"><span class="cri">${ico('rune',26)}</span><b>Talents</b><small>${tp>0?tp+' points':esc(tpActive()||'Tree')}</small></button>
    <div class="cs-pow${FL&&P.pw!==FL.p.pw?(P.pw>FL.p.pw?' flup':' fldn'):''}" title="Power: overall strength from damage, health, armor and crit"><span class="cpi">&#x2694;</span><b class="num">${fmt(pw)}</b>${FL&&P.pw!==FL.p.pw?`<em class="fld">${stDelta('pw',P.pw-FL.p.pw)}</em>`:''}</div>
    <button class="cround" data-act="looks" type="button" aria-label="Wardrobe: change appearance, ${S.lc?fmt(lookCost())+' gold':'free this once'}"><span class="cri">${ico('robe',26)}</span><b>Wardrobe</b><small>${S.lc?fmt(lookCost())+'g':'Free'}</small></button></div>
   <div class="cs-stats">${cell('Health',fmt(st.hp),'hp',P.gh)}${cell('Damage',fmt(st.dmg),'dmg',P.gd)}${cell('Armor',fmt(armorVal()),'arm')}${cell('DPS',fmt(st.dmg/1.5*(1+st.crit)),'dps')}${cell('Crit',(st.crit*100).toFixed(0)+'%','crit')}${cell('Dmg red.',Math.round(mitig(S.lvl)*100)+'%')}${cell('Item lvl',ilv)}${cell('Gold',(S.gold>=1e6?(S.gold/1e6).toFixed(1).replace(/\.0$/,'')+'M':S.gold>=1e4?Math.round(S.gold/1e3)+'k':fmt(S.gold)))}${cell('Kills',fmt(S.kills))}${cell('Bosses',fmt(S.bosses))}</div>
-  <div class="cs-eq">${SLK.map(k=>{ const it=S.gear[k]; return it?`<button type="button" class="cseq-r" data-act="itemopen" data-arg="eq:${k}"${tcb(it)}><span class="cseq-i b${it.r}">${iconBox(it,30)}</span><span class="cseq-t"><b class="r${it.r}"${tc(it)}>${esc(it.name)}</b><small>${SL[k].n} &middot; ilvl ${it.ilvl||1}${it.t?' &middot; +'+it.t:''}${it.power?` &middot; +${fmt(it.power)} dmg`:''}${it.vit?` &middot; +${fmt(it.vit)} hp`:''}</small></span></button>`:`<div class="cseq-r empty"><span class="cseq-i"></span><span class="cseq-t"><b>Empty ${SL[k].n}</b></span></div>`; }).join('')}</div>
+  <div class="cs-eq">${SLK.map(k=>{ const it=S.gear[k]; return it?`<button type="button" class="cseq-r" data-act="itemopen" data-arg="eq:${k}"${tcb(it)}><span class="cseq-i b${it.r}">${wp?wpIcon(it):iconBox(it,30)}</span><span class="cseq-t"><b class="r${it.r}"${tc(it)}>${esc(it.name)}</b><small>${SL[k].n} &middot; ilvl ${it.ilvl||1}${it.t?' &middot; +'+it.t:''}${it.power?` &middot; +${fmt(it.power)} dmg`:''}${it.vit?` &middot; +${fmt(it.vit)} hp`:''}</small></span></button>`:`<div class="cseq-r empty"><span class="cseq-i"></span><span class="cseq-t"><b>Empty ${SL[k].n}</b></span></div>`; }).join('')}</div>
   <div class="cs-btns"><button class="cpill" data-act="hpop" data-arg="ab" type="button">Abilities</button><button class="cpill big" data-act="quickup" type="button">Quick upgrade${canQ?'<i class="cdot">!</i>':''}</button><button class="cpill" data-act="hpop" data-arg="mat" type="button">Upgrade mats</button></div>
  </section>
  </div>`;
@@ -10040,8 +10218,8 @@ function renderCreate(){
  $('#lkVis').innerHTML=[['helm','Helmet / hood'],['armor','Armor']].map(([k,n])=>`<button type="button" class="cc-tog${PVIS[k]!==false?' on':''}" data-vis="${k}" aria-pressed="${PVIS[k]!==false}"><span></span>${n}: ${PVIS[k]!==false?'Shown':'Hidden'}</button>`).join('');
  { const own=EDITLK&&S?(S.cosm||[]):[]; $('#lkCos').innerHTML=own.length?`<h3 class="cc-h">Cosmetics</h3><div class="cc-cos"><button type="button" class="cc-ck${!PVIS.skin?' on':''}" data-act="skwear" data-arg="">Standard</button>${own.map(k=>`<button type="button" class="cc-ck${PVIS.skin===k?' on':''}" data-act="skwear" data-arg="${k}" style="--fx:${SKINS[k].fx}">${skinName(k,pickCls)}</button>`).join('')}</div>`:''; }
  const lk=lkStr(PLK);
- $('#cPrev').innerHTML=`<svg viewBox="0 0 200 200">${heroSVG(pickCls,pickFac,lk,PVIS,{at:0,wt:0,mx:0,race:pickRace,dw:true})}</svg>`; $('#cPrev').className='cc-art'+(pickFac==='dusk'?' dusk':'');
- $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`;
+ $('#cPrev').innerHTML=wpCreate(pickCls,pickRace,lk,PVIS)||`<svg viewBox="0 0 200 200">${heroSVG(pickCls,pickFac,lk,PVIS,{at:0,wt:0,mx:0,race:pickRace,dw:true})}</svg>`; $('#cPrev').className='cc-art'+(pickFac==='dusk'?' dusk':'');
+ $('#cPrevName').textContent=EDITLK?S.name:($('#nameIn').value.trim()||'Aldric'); $('#cPrevDesc').textContent=`${raceN(pickRace)} ${CLS[pickCls].n}`; if(WARRIOR_PREVIEW&&pickCls==='warrior'){const desc=$('#cPrevDesc');desc.textContent+=document.querySelector('#cPrev .wc-doll')?' · illustrated appearance':' · original preview';}
  $('#facPick').innerHTML=RACEK.map(k=>`<button class="cc-fb" aria-pressed="${pickRace===k}" data-pr="${k}" type="button"><span>${RACES[k].ic}</span><b>${RACES[k].n}</b><small>${RACES[k].tag}</small></button>`).join('');
  $('#raceInfo').innerHTML=`<b>${RACES[pickRace].n}: ${RACES[pickRace].tag}</b><p>${RACES[pickRace].d}</p><p class="kmut">${RACES[pickRace].t}</p>`;
  $('#clsPick').innerHTML=PLAYCLS.map(k=>`<button class="cc-cb" aria-pressed="${pickCls===k}" data-pc="${k}" type="button"><svg viewBox="0 0 40 40" class="cc-sig">${SIGIL[k]}</svg><b>${CLS[k].n}</b><small>${CLSX[k][0]}</small></button>`).join('');
