@@ -2,7 +2,7 @@
 
 A WoW-inspired idle MMO that runs in one HTML file. Open `index.html` in a browser, or deploy it to Cloudflare Pages.
 
-Current version: 287
+Current version: 288
 
 Production: https://mythoria-idle.pages.dev (Cloudflare Pages, automatic deployment from the `main` branch).
 
@@ -19,3 +19,5 @@ Mobile layout checks: `CHROMIUM_PATH=/path/to/chromium node tests/mobile-layout-
 Multiplayer reconnect checks: `CHROMIUM_PATH=/path/to/chromium node tests/multiplayer-reconnect-smoke.cjs` (Playwright required). Simulated Firebase disconnections, presence re-registration, party roster, room-join retries and live group grace; production network requests are blocked.
 
 Database budget checks: `CHROMIUM_PATH=/path/to/chromium node tests/database-budget-smoke.cjs` (Playwright required). Tests selected-board caching, server-verified scores, cooldowns and quota failure recovery without production requests.
+
+Gear protection checks: `node tests/gear-protection-unit.cjs` and `CHROMIUM_PATH=/path/to/chromium node tests/gear-protection-smoke.cjs` (Playwright required for the latter). Tests full inventories, protected overflow, socket core preservation, confirms, and local persistence with no production requests. Normal drop rates, upgrade costs and combat balance are unchanged.

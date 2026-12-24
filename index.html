@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=287;
+window.MYTHORIA_BUILD=288;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -2679,6 +2679,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-23-gear-protection-288',t:Date.UTC(2026,11,24,0,0),title:'Version 288: protect your gear and cores',body:['Full bags and banks no longer force-sell protected gear. If there is no disposable gear in your bag, valuable loot is held in the shared bank temporarily above its usual capacity; make room before depositing more. Overflow sales of ordinary junk are logged.','When you upgrade to gear with fewer sockets, any cores that cannot move over are returned to your core inventory. Replacing a socketed core also returns the old core. Equipping gear consistently preserves cores.','Quick cleaning and Not upgrades selection respect gear protection; selling or breaking down valuable gear manually requires a confirmation. Drop rates, upgrade costs, combat balance and leaderboard scores are unchanged.']},
  {id:'u2026-12-23-realm-efficiency-287',t:Date.UTC(2026,11,23,23,40),title:'Version 287: lighter database use',body:['The leaderboard loads only the board you open and refreshes its verified results about every three minutes, rather than watching every board continuously. It shows the last verified scores if Firebase is temporarily unavailable.','Background hero roster updates and score-check requests are consolidated, and failed score requests wait before retrying to reduce database load. Your local and cloud save behavior, real-time party presence, chat, and combat are unchanged.','Leaderboard rankings are still checked by the server; current unverified scores never enter the ranked list. The free Firebase daily quota must reset before interrupted checks can recover.']},
  {id:'u2026-12-23-realm-reliability-286',t:Date.UTC(2026,11,23,23,30),title:'Version 286: steadier realm reconnects',body:['The realm indicator now tracks the actual multiplayer connection. A network interruption shows Offline or Reconnecting instead of falsely showing you online. Your local save stays intact.','Returning from another app, a Wi-Fi change or a brief outage restores presence and party/guild chat automatically; failed room joins retry. Existing party membership is retained during a disconnect.','Live group runs now have a 60-second reconnection grace period instead of 15 seconds. Your combat pauses while your own link is down or the group leader stops responding; switching back to an active group no longer abandons the run for offline farming. Solo and mercenary-only combat does not require a connection. Unsent chat drafts remain available to retry.']},
  {id:'u2026-12-23-mobile-285',t:Date.UTC(2026,11,23,22,40),title:'Version 285: smoother phone layout',body:['The Adventure battle window now adapts to your phone’s screen, keeping abilities, health and experience easier to reach.','Bag actions fit in two tidy rows, without horizontal scrolling; Hero equipment and upgrade controls use space more efficiently.','Mobile window headers stay within reach, More is easier to scroll, and chat and mail typing fields are easier to use. Desktop layout, combat balance and all saved progress are unchanged.']},
@@ -3714,7 +3715,7 @@ function tierFix(it,refund){ if(!S||!it) return; const cap=tierCap(tierL()); if(
  it.t=cap; const f=1+TST*cap; it.power=Math.round(itP0(it)*f); it.vit=Math.round(itV0(it)*f); }
 function gearFix(){ if(!S) return; let n=0; const own=new Set([...Object.values(S.gear).filter(Boolean),...S.bag]); allItems().forEach(it=>{ gbFix(it); if(own.has(it)) classFix(it); if(it.bs&&/ Mythic |^Mythic /.test(it.name+' ')){ const k=it.wc?GWM[it.wc]:it.at; if(k&&GMAT6[k]) it.name=(it.name+' ').replace(/(^| )Mythic /,'$1'+GMAT6[k]+' ').trim(); } if((it.t|0)>tierCap(tierL())){ tierFix(it,true); n++; } });
  for(const k of SLK){ const it=S.gear[k]; if(it&&!canWear(it)){ S.gear[k]=null; stash(it); } }
- for(const it of S.bag.slice()){ if(!canWear(it)) continue; const cur=S.gear[it.slot]; if(better(it,cur)){ S.bag.splice(S.bag.indexOf(it),1); if(cur) S.bag.push(cur); S.gear[it.slot]=it; } }
+ for(const it of S.bag.slice()){ if(!canWear(it)) continue; const cur=S.gear[it.slot]; if(better(it,cur)){ S.bag.splice(S.bag.indexOf(it),1); if(cur){ socMove(cur,it); S.bag.push(cur); } S.gear[it.slot]=it; } }
  if(n) setTimeout(()=>{ log(`<b>Gear tiers adjusted:</b> ${n} item${n>1?'s were':' was'} above the tier your level allows (tier ${tierCap(tierL())}). The upgrade materials and gold were refunded.`,'sys'); },1500); }
 function gbFix(it){ if(!it||it.gb) return; const f=GBM[gBand(it.ilvl||1)]; ['power','vit','p0','v0'].forEach(k=>{ if(typeof it[k]==='number') it[k]=Math.round(it[k]*f); }); it.gb=1; }
 function makeItem(ilvl,minR=0,slot){
@@ -4014,8 +4015,9 @@ function coreCapFix(){ if(!S||S.corecap) return; S.corecap=1; const seen={}, bac
 const coreEff=k=>{ const n=coreN(k); return k==='ember'?`${15*n}% chance on hit: fire for 60% of the hit`:k==='viper'?`${20*n}% chance on hit: poison for 40% of the hit`:k==='storm'?`crits deal +${35*n}% extra damage`:k==='aegis'?`${12*n}% chance when hit: shield of 4% health (max 20%, once per 4s)`:`kills heal ${8*n}% health`; };
 function coresSumHTML(){ const ks=Object.keys(SOC).filter(k=>coreRaw(k)>0); if(!ks.length) return ''; return `<div class="cs-cores"><small>Cores</small>${ks.map(k=>{ const r=coreRaw(k); return `<span style="--sc:${SOC[k].c}" title="${esc(SOC[k].d)}"><b>${SOC[k].ic} ${SOC[k].n} &times;${r}</b>${r>CORECAP?` <em>(${CORECAP} count)</em>`:''}<i>${coreEff(k)}</i></span>`; }).join('')}</div>`; }
 function socket(arg){ const [si,k]=String(arg).split(':'), it=IM, i=+si; if(!it||!SOC[k]||!(i>=0&&i<socN(it))) return; const g=socGold(it);
+ const old=Array.isArray(it.so)?it.so[i]:null; if(old===k) return;
  if((coresOf()[k]|0)<1) return toast(`You need a cut ${SOC[k].n}. Cut cores in Professions → Crafting.`,true); if(S.gold<g) return toast(`Needs ${fmt(g)} gold`,true);
- coresOf()[k]--; S.gold-=g; if(!Array.isArray(it.so)) it.so=[]; while(it.so.length<socN(it)) it.so.push(''); it.so[i]=k; SOCP=null; toast(`${SOC[k].n} socketed`,true); log(`You socket a <b style="color:${SOC[k].c}">${SOC[k].n}</b> into ${esc(it.name)}.`,'loot'); save(); dirty=true; openItemRefresh(); }
+ coresOf()[k]--; if(old&&SOC[old]) coresOf()[old]=(coresOf()[old]|0)+1; S.gold-=g; if(!Array.isArray(it.so)) it.so=[]; while(it.so.length<socN(it)) it.so.push(''); it.so[i]=k; SOCP=null; toast(`${SOC[k].n} socketed`,true); log(`You socket a <b style="color:${SOC[k].c}">${SOC[k].n}</b> into ${esc(it.name)}.`,'loot'); save(); dirty=true; openItemRefresh(); }
 let SOCP=null;
 function socHTML(it){ const n=socN(it); if(!n) return ''; const so=Array.isArray(it.so)?it.so:[]; let h=`<div class="socs"><p class="stct">Sockets <small class="kmut">a cut core + ${fmt(socGold(it))} gold each &middot; cut cores in Professions</small></p><p class="kmut" style="margin:0 0 6px;font-size:.76rem">Cores of the same kind stack, up to ${CORECAP}. A 4th copy does nothing, so mix kinds.</p>`;
  for(let i=0;i<n;i++){ const k=so[i]; h+=`<div class="soc${k?' on':''}"${k?` style="--sc:${SOC[k].c}"`:''}><span class="soci">${k?SOC[k].ic:'\u25CB'}</span><div style="min-width:0;flex:1"><b>${k?SOC[k].n:'Empty socket'}</b><small>${k?SOC[k].d:'Socket a proc core to add an effect.'}</small></div><button class="btn sm" data-act="socpick" data-arg="${i}" type="button">${k?'Replace':'Socket'}</button></div>`;
@@ -4036,7 +4038,10 @@ function takeFx(m,d,st){ let x=d; const r=run&&(run.key||run.df===NM)&&run.af?ru
  if(r&&r.af.includes('blood')&&x>0&&m.hp>0){ m.hp=Math.min(m.max,m.hp+x*.25); }
  return Math.max(0,Math.round(x)); }
 /* cores follow you to new gear: when an empty-socket piece replaces a socketed one, the cores move over */
-function socMove(from,to){ if(!from||!to||!Array.isArray(from.so)||!from.so.some(Boolean)) return; if(Array.isArray(to.so)&&to.so.some(Boolean)) return; to.so=from.so.slice(0,socN(to)); from.so=[]; }
+function socMove(from,to){ if(!from||!to||from===to||!Array.isArray(from.so)||!from.so.some(Boolean)) return; if(Array.isArray(to.so)&&to.so.some(Boolean)) return;
+ const filled=from.so.filter(Boolean), n=socN(to); to.so=filled.slice(0,n); from.so=filled.slice(n).filter(k=>!SOC[k]);
+ const extra=filled.slice(n).filter(k=>SOC[k]); if(extra.length){ const cores=coresOf(); extra.forEach(k=>cores[k]=(cores[k]|0)+1); log(`Returned ${extra.length} extra socket core${extra.length===1?'':'s'} to your inventory.`,'loot'); }
+}
 const coreDps=()=>1+.09*coreN('ember')+.08*coreN('viper')+.35*.2*coreN('storm');
 let KSMY=0, ILX=0;
 const itBound=it=>!!it&&!it.cr&&!it.bt&&(!!it.bd||(it.r|0)>=4);
@@ -4046,8 +4051,8 @@ function gain(it,quiet){ try{ if(it&&!it.cr&&!it.bt&&RL&&['raid','key','graid','
  if(it.r===5) S.nmN=(S.nmN||0)+1;
  gbFix(it); tierFix(it,false); try{ if(it.r>=4) annDrop(it); }catch(e){} const cur=S.gear[it.slot]; const up=better(it,cur)&&canWear(it);
  if(S.autoEquip && up){
-  if(cur){ socMove(cur,it); if(!cur.t&&ajTake(cur)){ } else stash(cur); }
-  S.gear[it.slot]=it; if(!quiet){ log(`Equipped ${itemLink(it)} <span class="up">(upgrade)</span>`,'loot'); }
+  if(cur) socMove(cur,it); S.gear[it.slot]=it;
+  if(cur){ if(!cur.t&&ajTake(cur)){ } else stash(cur); } if(!quiet){ log(`Equipped ${itemLink(it)} <span class="up">(upgrade)</span>`,'loot'); }
  } else if(ajTake(it)){ }
  else stash(it);
  if(!quiet) log(`You receive ${itemLink(it)} <span class="mute">(${RAR[it.r].n}, item level ${it.ilvl}${it.power?`, +${it.power} damage`:''}${it.vit?`, +${it.vit} health`:''})</span>.`,'loot');
@@ -4056,14 +4061,29 @@ function gain(it,quiet){ try{ if(it&&!it.cr&&!it.bt&&RL&&['raid','key','graid','
 /* auto-clean: S.autoJ is off, sell or salv; S.ajR is the highest rarity it touches (0 Common, 1 Uncommon, 2 Rare) */
 function ajMode(){ if(S.autoJ===undefined) S.autoJ=S.autoSell===false?'off':'sell'; if(S.ajR===undefined) S.ajR=1; return S.autoJ; }
 const ajLow=()=>S.lvl*500; /* "low on gold" for auto-clean */
-function ajKeep(it){ if(!it||it.r>=5||it.t||it.set||it.tier||it.wb!=null||it.lock||it.szn||(it.so&&it.so.some(Boolean))) return true; const v=verdict(it); return !!v&&(v.k==='up'||v.k==='set'||v.k==='eq'); }
+function gearProtected(it){ return !!it&&(it.r>=5||!!(it.t||it.set||it.tier||it.lock||it.szn||it.bt||it.ach||it.ra||it.xs||it.my)||it.wb!=null||!!(it.so&&it.so.some(Boolean))||!!(it.x&&Object.values(it.x).some(Boolean))); }
+function ajKeep(it){ if(!it||gearProtected(it)) return true; const v=verdict(it); if(v&&(v.k==='up'||v.k==='set'||v.k==='eq')) return true;
+ const cur=S.gear[it.slot]; if(cur&&canWear(it)){ const base=x=>score(Object.assign({},x,{power:itP0(x),vit:itV0(x)})); if(base(it)>base(cur)) return true; } return false; }
+const overflowKeep=it=>!it||it.r>=4||ajKeep(it);
+function confirmGearDisposal(items,verb){ const kept=items.filter(it=>overflowKeep(it)); if(!kept.length) return true; return window.confirm(verb+' '+items.length+' item(s)? '+kept.length+' are valuable or protected. Socketed cores and invested upgrades may be lost. This cannot be undone.'); }
 function ajTake(it){ let m=ajMode(); if(m==='off'||!it||it.r>S.ajR||ajKeep(it)) return false; if(m==='smart') m=S.gold<ajLow()?'sell':'salv';
  S.ajn=S.ajn||{sold:0,salv:0,g:0};
  if(m==='salv'&&S.gold>=salvFee(it)){ const y=salvYield(it); S.gold-=salvFee(it); for(const k in y) S.up[k]=(S.up[k]||0)+y[k]; S.ajn.salv++; return true; }
  const v=sellVal(it); S.gold+=v; S.ajn.sold++; S.ajn.g+=v; return true; }
 let OVFT=0;
-function stash(it){ if(S.bag.length>=BAGMAX){ if(!Array.isArray(S.bank)) S.bank=[]; if(!S.bankCap) S.bankCap=30; if(S.bank.length<bkCap()){ S.bank.push(it); if(Date.now()-OVFT>20000){ OVFT=Date.now(); toast(`Bag full: ${it.name} went to your bank`); } log(`Bag full: ${itemLink(it)} was sent to your bank.`,'loot'); dirty=true; return; } }
- if(S.bag.length>=BAGMAX-2) alertOnce('bag','Your bag is almost full','Open Mythoria to sort it or turn on auto-clean.'); if(S.bag.length>=BAGMAX){ S.bag.sort((a,b)=>sellVal(a)-sellVal(b)); S.gold+=sellVal(S.bag.shift()); } bagPush(it); }
+function stash(it){ if(S.bag.length>=BAGMAX-2) alertOnce('bag','Your bag is almost full','Open Mythoria to sort it or turn on auto-clean.');
+ if(S.bag.length<BAGMAX){ bagPush(it); return; }
+ if(!Array.isArray(S.bank)) S.bank=[]; if(!S.bankCap) S.bankCap=30;
+ const bankHold=overflow=>{ S.bank.push(it); if(Date.now()-OVFT>20000){ OVFT=Date.now(); toast(overflow?'Protected loot safely held in bank overflow. Make room in your bank.':`Bag full: ${it.name} went to your bank`); } log(overflow?`Protected loot: ${itemLink(it)} held safely in bank overflow.`:`Bag full: ${itemLink(it)} was sent to your bank.`,'loot'); dirty=true; };
+ if(S.bank.length<bkCap()){ bankHold(false); return; }
+ // Never evict a protected piece or any item in the shared bank. Compare the incoming item with disposable bag items.
+ const candidates=S.bag.filter(x=>!overflowKeep(x)); if(!overflowKeep(it)) candidates.push(it);
+ if(!candidates.length){ bankHold(true); return; }
+ const junk=candidates.reduce((a,b)=>sellVal(a)<=sellVal(b)?a:b);
+ const value=sellVal(junk); S.gold+=value; S.ajn=S.ajn||{sold:0,salv:0,g:0}; S.ajn.sold++; S.ajn.g+=value;
+ log(`Bag and bank full: sold ordinary junk ${itemLink(junk)} for ${fmt(value)} gold. Protected gear is kept.`,'loot');
+ if(junk!==it){ S.bag.splice(S.bag.indexOf(junk),1); bagPush(it); } dirty=true;
+}
 /* kill bounty: every 30 monsters in the open world. While levelling it pays a Rare item; at max level it pays Upgrade Stones and, every 5th bounty, Key Shards */
 const BNTN=30;
 function bntR(){ const L=S.lvl, mx=L>=CAP, n=(S.bounty&&S.bounty.n)|0; return {g:Math.round(L*(mx?120:60)), hone:mx?3:1, item:!mx, ksh:mx&&n%5===4?2:0}; }
@@ -9189,12 +9209,13 @@ function tabHTML(key){
   h+=`<div class="bag">${cells}</div>`;
   if(BSM) h+=`<button class="btn bsell" data-act="bsellsel" type="button" ${selIt.length?'':'disabled'}>${selIt.length?`Sell ${selIt.length} item${selIt.length>1?'s':''} for ${fmt(tot)} gold`:'Tap items or use a filter to select'}</button>${selIt.length?(()=>{ const fee=selIt.reduce((a,x)=>a+salvFee(x),0), y={}; selIt.forEach(x=>{ const o=salvYield(x); for(const k in o) y[k]=(y[k]||0)+o[k]; }); return `<button class="btn bsell bsalv" data-act="bsalvsel" type="button" ${S.gold<fee?'disabled':''}>Break down ${selIt.length}</button><p class="kmut" style="margin:4px 0 0">Gives ${salvTxt(y)}</p>`; })():''}${selIt.some(x=>x.t||x.r>=4)?'<p class="kmut" style="color:#e0a060">Your selection includes upgraded or Legendary items.</p>':''}`;
   ajMode(); h+=`<button class="bgrul${BAGRUL?' on':''}" data-act="bgrul" type="button" aria-expanded="${BAGRUL}"><span>&#9881; <b>Auto-loot &amp; clean rules:</b> <i>${S.autoJ==='off'?'Off':({smart:'Smart',salv:'Break down',sell:'Sell'})[S.autoJ]+' &le; '+RAR[S.ajR].n}${S.autoEquip?' &middot; auto-equip':''}</i></span><span aria-hidden="true">${BAGRUL?'&#9652;':'&#9662;'}</span></button>`;
-  if(BAGRUL) h+=`<div class="bgrulb"><label class="chk"><input type="checkbox" data-opt="autoEquip" ${S.autoEquip?'checked':''}> Auto-equip upgrades</label>`; if(BAGRUL) h+=`<div class="ajrow"><b>Auto-clean drops that are not upgrades:</b><select data-ajm aria-label="Auto-clean mode">${[['off','Off'],['smart','Break down, sell when low on gold'],['salv','Break down'],['sell','Sell']].map(([k,l])=>`<option value="${k}" ${S.autoJ===k?'selected':''}>${l}</option>`).join('')}</select><select data-ajr aria-label="Up to rarity">${[0,1,2,3,4].map(r=>`<option value="${r}" ${S.ajR===r?'selected':''}>up to ${RAR[r].n}</option>`).join('')}</select></div><p class="kmut" style="margin:2px 0 8px">Only gear that is not an upgrade for you is touched. Set pieces, Nightmare, upgraded, socketed, relic, season and locked items are always kept. ${S.autoJ==='smart'?`Low on gold means under ${fmt(ajLow())} gold: drops are sold until you have more, then broken down for upgrade materials.`:'Break down is free and gives upgrade materials.'}</p></div>`;
+  if(BAGRUL) h+=`<div class="bgrulb"><label class="chk"><input type="checkbox" data-opt="autoEquip" ${S.autoEquip?'checked':''}> Auto-equip upgrades</label>`; if(BAGRUL) h+=`<div class="ajrow"><b>Auto-clean drops that are not upgrades:</b><select data-ajm aria-label="Auto-clean mode">${[['off','Off'],['smart','Break down, sell when low on gold'],['salv','Break down'],['sell','Sell']].map(([k,l])=>`<option value="${k}" ${S.autoJ===k?'selected':''}>${l}</option>`).join('')}</select><select data-ajr aria-label="Up to rarity">${[0,1,2,3,4].map(r=>`<option value="${r}" ${S.ajR===r?'selected':''}>up to ${RAR[r].n}</option>`).join('')}</select></div><p class="kmut" style="margin:2px 0 8px">Only gear that is not an upgrade for you is touched. Set pieces, Nightmare, upgraded, socketed, awakened, breakthrough, relic, season and locked items are always kept. When bags and bank fill up, only unprotected ordinary junk may be sold; protected overflow is kept in your bank. ${S.autoJ==='smart'?`Low on gold means under ${fmt(ajLow())} gold: drops are sold until you have more, then broken down for upgrade materials.`:'Break down is free and gives upgrade materials.'}</p></div>`;
  }
  if(key==='bank'){
   if(!Array.isArray(S.bank)) S.bank=[]; if(!S.bankCap) S.bankCap=30;
-  h+=`<div class="bgc2"><span class="bgc num">${S.bank.length} / ${bkCap()}${isSup()?' <i class="bds" title="Supporter: +'+SUP_BANK+' slots">&#x1F48E;</i>':''} <button class="bgq" data-act="bgq" data-arg="bank" type="button" aria-label="How the bank works" aria-expanded="${BANKQ}">?</button></span></div>${BANKQ?`<p class="bghelp">Your bank is shared by all your heroes, and so is its gold. Banked items are safe from auto-sell. Tap one to withdraw, equip, upgrade or sell it. Deposit from any bag item's menu, or use Deposit Rare+.</p>`:''}<div class="bkg2"><b class="num" title="Gold in the bank"><i class="cgc"></i> ${fmt(S.bankG||0)}</b><span class="bkin"><input id="bkGold" type="number" min="1" inputmode="numeric" placeholder="Amount" aria-label="Gold amount"><button class="bkmax" data-act="bkmax" type="button">Max</button></span><button class="btn sm entbtn" data-act="bkdep" type="button">Deposit</button><button class="btn sm" data-act="bkwd" type="button">Withdraw</button></div>`;
+  h+=`<div class="bgc2"><span class="bgc num">${S.bank.length} / ${bkCap()}${isSup()?' <i class="bds" title="Supporter: +'+SUP_BANK+' slots">&#x1F48E;</i>':''} <button class="bgq" data-act="bgq" data-arg="bank" type="button" aria-label="How the bank works" aria-expanded="${BANKQ}">?</button></span></div>${BANKQ?`<p class="bghelp">Your bank is shared by all your heroes, and so is its gold. Banked items are safe from auto-sell. Protected loot may temporarily exceed the bank limit when your bags are full. Tap one to withdraw, equip, upgrade or sell it. Deposit from any bag item's menu, or use Deposit Rare+.</p>`:''}<div class="bkg2"><b class="num" title="Gold in the bank"><i class="cgc"></i> ${fmt(S.bankG||0)}</b><span class="bkin"><input id="bkGold" type="number" min="1" inputmode="numeric" placeholder="Amount" aria-label="Gold amount"><button class="bkmax" data-act="bkmax" type="button">Max</button></span><button class="btn sm entbtn" data-act="bkdep" type="button">Deposit</button><button class="btn sm" data-act="bkwd" type="button">Withdraw</button></div>`;
   for(const id of [...KSEL]) if(!S.bank.some(x=>x.id===id)) KSEL.delete(id);
+  if(S.bank.length>bkCap()) h+=`<p class="kmut" style="color:#ffc76d" role="status">Protected loot overflow: ${S.bank.length-bkCap()} extra item(s) kept safe. Free bank space before depositing more.</p>`;
   let cells=''; for(let i=0,nC=Math.max(bkCap(),S.bank.length);i<nC;i++){ const it=S.bank[i]; const on=it&&KSEL.has(it.id);
    cells+=!it?`<div class="cellw"><div class="cell e"></div></div>`:KSM?`<div class="cellw"><button class="cell b${it.r}${on?' bsel':''}"${tcb(it)} data-act="ksel" data-arg="${it.id}" aria-pressed="${on}" aria-label="${on?'Deselect':'Select'} ${esc(it.name)}">${iconBox(it,40)}${on?'<i class="bchk">&#10003;</i>':''}</button></div>`
     :`<div class="cellw"><button class="cell b${it.r}"${tcb(it)} data-act="itemopen" data-arg="bank:${i}" aria-label="${esc(it.name)}, item level ${it.ilvl||1}, in bank, tap for options">${iconBox(it,40)}<i class="cil">${it.ilvl||1}</i>${(()=>{ const v=verdict(it); return v&&v.k==='up'?'<i class="cvd up">&#9650;</i>':v&&v.k==='dn'?'<i class="cvd dn">&#9660;</i>':v&&v.k==='no'?'<i class="cvd no">&#10005;</i>':''; })()}</button></div>`; }
@@ -9636,7 +9657,7 @@ document.addEventListener('click',e=>{
  if(a==='raceopen'){ openRace(); return; }
  if(a==='nmact'){ nmAct(); return; }
  if(a==='eqbest'){ equipBest(); return; }
- if(a==='bsellw'){ const L=S.bag.filter(it=>!ajKeep(it)); if(!L.length){ toast('Nothing to clear: everything left is an upgrade, set piece or protected',true); return; } if(S.autoJ==='smart'&&S.gold<ajLow()){ let g=0; S.bag=S.bag.filter(x=>{ if(L.includes(x)){ g+=sellVal(x); return false; } return true; }); S.gold+=g; toast(`Sold ${L.length} items for ${fmt(g)} gold`,true); save(); dirty=true; } else salvage(L); renderPage(); return; }
+ if(a==='bsellw'){ const L=S.bag.filter(it=>!overflowKeep(it)); if(!L.length){ toast('Nothing to clear: everything left is an upgrade, set piece or protected',true); return; } if(S.autoJ==='smart'&&S.gold<ajLow()){ let g=0; S.bag=S.bag.filter(x=>{ if(L.includes(x)){ g+=sellVal(x); return false; } return true; }); S.gold+=g; toast(`Sold ${L.length} items for ${fmt(g)} gold`,true); save(); dirty=true; } else salvage(L); renderPage(); return; }
  if(a==='socpick'){ SOCP=SOCP===+g?null:+g; openItemRefresh(); return; } if(a==='socset'){ socket(g); return; }
  if(a==='achtab'){ ACHT=g; renderPage(); return; }
  if(a==='more'){ const i=g.lastIndexOf(':'), k=g.slice(0,i), n=+g.slice(i+1)||6; SHOWN[k]=(SHOWN[k]||n)+n; dirty=true; renderPage(); return; }
@@ -9694,9 +9715,9 @@ document.addEventListener('click',e=>{
  if(a==='proftab'){ SUB.prof=g; setPage('prof'); renderPage(); return; }
  if(a==='tcraft'){ tonicCraft(+g); return; }
  if(a==='tuse'){ (+g?tonicFlow:tonicSurge)(false); renderPage(); return; }
- if(a==='itsalv'){ const w=IM&&itemWhere(IM); if(w&&w.w!=='eq'&&salvage([IM])){ closeItem(); renderPage(); } return; }
- if(a==='bsalvsel'){ const sel=S.bag.filter(it=>BSEL.has(it.id)); if(salvage(sel)){ BSEL.clear(); renderPage(); } return; }
- if(a==='itsell'){ const w=IM&&itemWhere(IM); if(w&&w.w!=='eq'){ S.gold+=sellVal(IM); (w.w==='bank'?S.bank:S.bag).splice(w.i,1); dirty=true; closeItem(); renderPage(); } return; }
+ if(a==='itsalv'){ const w=IM&&itemWhere(IM); if(w&&w.w!=='eq'&&confirmGearDisposal([IM],'Break down')&&salvage([IM])){ closeItem(); renderPage(); } return; }
+ if(a==='bsalvsel'){ const sel=S.bag.filter(it=>BSEL.has(it.id)); if(confirmGearDisposal(sel,'Break down')&&salvage(sel)){ BSEL.clear(); renderPage(); } return; }
+ if(a==='itsell'){ const w=IM&&itemWhere(IM); if(w&&w.w!=='eq'&&confirmGearDisposal([IM],'Sell')){ S.gold+=sellVal(IM); (w.w==='bank'?S.bank:S.bag).splice(w.i,1); dirty=true; closeItem(); renderPage(); } return; }
  if(a==='itbank'){ const w=IM&&itemWhere(IM); if(w&&w.w==='bag'&&S.bank.length<bkCap()){ S.bag.splice(w.i,1); S.bank.push(IM); toast('Deposited in bank'); dirty=true; renderItem(); renderPage(); } return; }
  if(a==='itwd'){ const w=IM&&itemWhere(IM); if(w&&w.w==='bank'&&S.bag.length<BAGMAX){ S.bank.splice(w.i,1); bagPush(IM); toast('Moved to your bag'); dirty=true; renderItem(); renderPage(); } return; }
  if(a==='bankall'){ let n=0; S.bag=S.bag.filter(it=>{ if(it.r>=2&&S.bank.length<bkCap()){ S.bank.push(it); n++; return false; } return true; }); toast(n?`Deposited ${n} item${n>1?'s':''}`:(S.bank.length>=bkCap()?'Bank is full':'No Rare or better items in your bag')); dirty=true; renderPage(); return; }
@@ -9712,19 +9733,19 @@ document.addEventListener('click',e=>{
   if(run.key) endKey(true); else if(run.tw){ const F=run.tw; run=null; S.mode='zone'; S.twAuto=false; T.target=null; T.dots=[]; T.cast=null; T.stun=0; T.respawn=1.5; log(`You leave the Tower at floor ${F}.`,'sys'); toast('Left the Tower'); } else endRun(false,false,true);
   stT=null; dirty=true; save(); renderAll(); return; }
  if(a==='boss'){ if(S.mode==='zone'&&!S.dead){ T.boss=true; if(!T.target) T.respawn=0; dirty=true; } return; }
- if(a==='equip'){ const it=S.bag[+g]; if(!it) return; if(!canWear(it)){ toast(`You can't use this: ${wearTxt(it)}`); return; } const cur=S.gear[it.slot]; S.gear[it.slot]=it; S.bag.splice(+g,1); if(cur) bagPush(cur); tip.style.display='none'; dirty=true; return; }
- if(a==='sell'){ const it=S.bag[+g]; if(!it) return; S.gold+=sellVal(it); S.bag.splice(+g,1); tip.style.display='none'; dirty=true; return; }
+ if(a==='equip'){ const it=S.bag[+g]; if(!it) return; if(!canWear(it)){ toast(`You can't use this: ${wearTxt(it)}`); return; } const cur=S.gear[it.slot]; socMove(cur,it); S.gear[it.slot]=it; S.bag.splice(+g,1); if(cur) bagPush(cur); tip.style.display='none'; dirty=true; return; }
+ if(a==='sell'){ const it=S.bag[+g]; if(!it||!confirmGearDisposal([it],'Sell')) return; S.gold+=sellVal(it); S.bag.splice(+g,1); tip.style.display='none'; dirty=true; return; }
  if(a==='ksm'){ KSM=!KSM; KSEL.clear(); renderPage(); return; }
  if(a==='ksel'){ const id=+g; if(KSEL.has(id)) KSEL.delete(id); else KSEL.add(id); renderPage(); return; }
  if(a==='kflt'){ if(g==='none') KSEL.clear(); else S.bank.forEach(it=>{ const ok=g==='all'?true:g==='mine'?canWear(it):g==='other'?!canWear(it):('r'+it.r===g); if(ok) KSEL.add(it.id); }); renderPage(); return; }
  if(a==='kmove'){ let n=0; for(const it of S.bank.filter(x=>KSEL.has(x.id))){ if(S.bag.length>=BAGMAX) break; S.bank.splice(S.bank.indexOf(it),1); S.bag.push(it); KSEL.delete(it.id); n++; } if(n){ toast(`Moved ${n} item${n>1?'s':''} to your bag`,true); bankSync(); } dirty=true; renderPage(); return; }
- if(a==='ksell'){ let n=0,gl=0; S.bank=S.bank.filter(it=>{ if(KSEL.has(it.id)){ gl+=sellVal(it); n++; return false; } return true; }); S.gold+=gl; KSEL.clear(); if(n) toast(`Sold ${n} item${n>1?'s':''} for ${fmt(gl)} gold`,true); bankSync(); dirty=true; renderPage(); return; }
- if(a==='ksalv'){ const sel=S.bank.filter(it=>KSEL.has(it.id)); if(salvage(sel)){ KSEL.clear(); bankSync(); renderPage(); } return; }
+ if(a==='ksell'){ if(!confirmGearDisposal(S.bank.filter(it=>KSEL.has(it.id)),'Sell')) return; let n=0,gl=0; S.bank=S.bank.filter(it=>{ if(KSEL.has(it.id)){ gl+=sellVal(it); n++; return false; } return true; }); S.gold+=gl; KSEL.clear(); if(n) toast(`Sold ${n} item${n>1?'s':''} for ${fmt(gl)} gold`,true); bankSync(); dirty=true; renderPage(); return; }
+ if(a==='ksalv'){ const sel=S.bank.filter(it=>KSEL.has(it.id)); if(confirmGearDisposal(sel,'Break down')&&salvage(sel)){ KSEL.clear(); bankSync(); renderPage(); } return; }
  if(a==='bsm'){ BSM=!BSM; BSEL.clear(); renderPage(); return; }
  if(a==='bsel'){ const id=+g; if(BSEL.has(id)) BSEL.delete(id); else BSEL.add(id); renderPage(); return; }
- if(a==='bflt'){ if(g[0]==='r'&&g.length===2){ const L=S.bag.filter(x=>'r'+x.r===g); if(L.length&&L.every(x=>BSEL.has(x.id))){ L.forEach(x=>BSEL.delete(x.id)); renderPage(); return; } } if(g==='none') BSEL.clear(); else S.bag.forEach(it=>{ const cur=S.gear[it.slot]; const ok=g==='all'?true:g==='nu'?(score(it)<=score(cur)&&!it.t):('r'+it.r===g); if(ok) BSEL.add(it.id); }); renderPage(); return; }
- if(a==='bsellsel'){ let n=0,gld=0; S.bag=S.bag.filter(it=>{ if(BSEL.has(it.id)){ gld+=sellVal(it); n++; return false; } return true; }); S.gold+=gld; BSEL.clear(); if(n) toast(`Sold ${n} item${n>1?'s':''} for ${fmt(gld)} gold`,true); dirty=true; renderPage(); return; }
- if(a==='selljunk'){ let n=0; S.bag=S.bag.filter(it=>{ if(it.r<=1&&!it.t){ S.gold+=sellVal(it); n++; return false; } return true; }); if(n) toast(`Sold ${n} items`,true); dirty=true; return; }
+ if(a==='bflt'){ if(g[0]==='r'&&g.length===2){ const L=S.bag.filter(x=>'r'+x.r===g); if(L.length&&L.every(x=>BSEL.has(x.id))){ L.forEach(x=>BSEL.delete(x.id)); renderPage(); return; } } if(g==='none') BSEL.clear(); else S.bag.forEach(it=>{ const cur=S.gear[it.slot]; const ok=g==='all'?true:g==='nu'?!overflowKeep(it):('r'+it.r===g); if(ok) BSEL.add(it.id); }); renderPage(); return; }
+ if(a==='bsellsel'){ if(!confirmGearDisposal(S.bag.filter(it=>BSEL.has(it.id)),'Sell')) return; let n=0,gld=0; S.bag=S.bag.filter(it=>{ if(BSEL.has(it.id)){ gld+=sellVal(it); n++; return false; } return true; }); S.gold+=gld; BSEL.clear(); if(n) toast(`Sold ${n} item${n>1?'s':''} for ${fmt(gld)} gold`,true); dirty=true; renderPage(); return; }
+ if(a==='selljunk'){ let n=0; S.bag=S.bag.filter(it=>{ if(it.r<=1&&!overflowKeep(it)){ S.gold+=sellVal(it); n++; return false; } return true; }); if(n) toast(`Sold ${n} items`,true); dirty=true; return; }
  if(a==='talent'){ const F=brFind(g); if(!F) return; if(talCan(g)){ S.tal[g]=tal(g)+1; brSync(); dirty=true; renderPage(); if($('#talModal').classList.contains('on')) setH('#talBody',treeHTML()); } else if(talPts()-talSpent()<=0) toast('No talent points left. You earn one about every 2.5 levels.'); else if(brPts(F.b)<F.ri*TROW) toast(`Spend ${F.ri*TROW-brPts(F.b)} more points in ${brSub(F.b)[1]} to open this row`); else if(tal(g)>=F.n.max) toast('That talent is at full rank'); else toast('You picked the other talent in this row. Reset to switch.'); return; }
  if(a==='ttree'){ TT=clamp(+g|0,0,2); renderPage(); if($('#talModal').classList.contains('on')) setH('#talBody',treeHTML()); return; }
  if(a==='tpgo'){ const [t,n]=String(g).split(':'); TPSEL=''; if(t==='r'){ const b=(BUILDS[S.cls]||[])[+n]; if(!b||!tpRec(+n)) return; S.tpRecN=b[0]; S.tpRecS=talSig(); toast(`${b[0]} build loaded`,true); } else if(t==='s'){ const p=tpList()[+n]; if(!p) return; tpApply(p.tal||{}); tpStyle(p.st); S.hp=Math.min(S.hp,stats().hp); const miss=Object.entries(p.tal||{}).reduce((a,[k,c])=>a+Math.max(0,(c|0)-tal(k)),0); toast(`${p.n||'Build'} loaded${miss?` (${miss} point${miss>1?'s':''} could not be placed)`:''}`,true); } else return; dirty=true; renderPage(); if($('#talModal').classList.contains('on')) setH('#talBody',treeHTML()); return; }
