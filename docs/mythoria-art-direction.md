@@ -37,3 +37,5 @@ These swatches describe lighting/material roles, not flat fills for painted asse
 - Rarity colors remain small semantic indicators (item borders, gems, rarity labels), not full-screen backgrounds.
 - Preserve the current game's layout/functionality unless an approved design replaces it; mobile and desktop tests, actual gear swaps, detailed zoom and visual review before release.
 - This direction is the standard for future art work. Existing live screens and other zones are not automatically recolored: roll out matched, reviewed upgrades in stages.
+
+- Round the hero card, inset equipment area, gear slots and controls. Use a compact clear name header without the legacy cartoon crest; earned crests remain available in existing profile contexts. On phones pin the navigation bar at the viewport bottom and leave a visible buffer above it; shorter phones must scroll completely clear of the bar.
