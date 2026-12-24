@@ -2,7 +2,7 @@
 <title>Mythoria</title>
 <meta name="claude:search" content="Mythoria is a dark-fantasy idle MMO played in the browser, in the style of classic online role-playing games. Players create heroes, fight monsters automatically, collect gear, join guilds, run dungeons and raids, fish, craft and chat with other players. It looks like a moody painted fantasy game with a combat scene, character sheet and world map.">
 <script>
-window.MYTHORIA_BUILD=289;
+window.MYTHORIA_BUILD=290;
 /* ================= FIREBASE CONFIG (for hosting outside claude.ai, e.g. Netlify) =================
    Paste the config object from Firebase console > Project settings > Your apps > Web app.
    Leave as null to play solo. On claude.ai this is ignored and Claude's own multiplayer is used. */
@@ -2679,6 +2679,7 @@ function evtHTML(){
 }
 /* ---------- update letters: every player gets these in their mailbox ---------- */
 const NEWS=[
+ {id:'u2026-12-24-crafting-odds-290',t:Date.UTC(2026,11,24,1,10),title:'Version 290: accurate crafting odds',body:['The Smithing panel now shows the final Rare, Epic and Legendary probabilities for your next craft, including both the existing rarity rolls and the chance of a breakthrough.','The odds update with your gathering skill, Smithing mastery, Weaponsmith specialization and an available Ember Catalyst. Breakthrough is shown separately because a Legendary craft can also be a breakthrough, and a catalyst is used once per craft while supplies last.','Crafting rolls, breakthrough effects, loot rates, costs and combat are unchanged.']},
  {id:'u2026-12-24-gear-comparison-289',t:Date.UTC(2026,11,24,0,25),title:'Version 289: smarter gear comparisons',body:['Compare gear using the hero’s whole loadout: estimated basic-hit DPS, ability hit strength, effective health, crit, armor, gear modifiers, and socket cores. The preview includes the cores that will actually transfer, active set bonuses gained or lost, and a same-upgrade-tier comparison.','Upgrades that improve one area at the expense of another are labeled Trade-off; auto-equip and Equip best only make clear improvements. Trade-offs and stronger unupgraded pieces are kept by quick clean. Choose mixed damage and defense upgrades yourself.','These are gear comparison estimates, not changes to actual combat, drop rates or the verified leaderboard DPS formula.']},
  {id:'u2026-12-23-gear-protection-288',t:Date.UTC(2026,11,24,0,0),title:'Version 288: protect your gear and cores',body:['Full bags and banks no longer force-sell protected gear. If there is no disposable gear in your bag, valuable loot is held in the shared bank temporarily above its usual capacity; make room before depositing more. Overflow sales of ordinary junk are logged.','When you upgrade to gear with fewer sockets, any cores that cannot move over are returned to your core inventory. Replacing a socketed core also returns the old core. Equipping gear consistently preserves cores.','Quick cleaning and Not upgrades selection respect gear protection; selling or breaking down valuable gear manually requires a confirmation. Drop rates, upgrade costs, combat balance and leaderboard scores are unchanged.']},
  {id:'u2026-12-23-realm-efficiency-287',t:Date.UTC(2026,11,23,23,40),title:'Version 287: lighter database use',body:['The leaderboard loads only the board you open and refreshes its verified results about every three minutes, rather than watching every board continuously. It shows the last verified scores if Firebase is temporarily unavailable.','Background hero roster updates and score-check requests are consolidated, and failed score requests wait before retrying to reduce database load. Your local and cloud save behavior, real-time party presence, chat, and combat are unchanged.','Leaderboard rankings are still checked by the server; current unverified scores never enter the ranked list. The free Firebase daily quota must reset before interrupted checks can recover.']},
@@ -4577,11 +4578,28 @@ function coreCut(k,n){ if(!SOC[k]) return; n=Math.max(1,n|0); let made=0, extra=
  craftPop({head:extra?'Masterwork cut!':'Core cut!',title:`${made+extra} × ${SOC[k].n}`,sub:SOC[k].d+(extra?` ${extra} extra from your skill.`:''),ico:'potion'}); save(); dirty=true; }
 function coreHTML(){ const c=coreCost(), have=coresOf(), can=canMake({ore:c.ore,herb:c.herb,hide:c.hide,gold:c.gold});
  const mx=Math.max(0,Math.min(can,Math.floor((S.up.ksh||0)/c.ksh)));
- return `<h3 class="sech">Jewelcrafting: socket cores</h3><p class="kmut" style="margin:0 0 8px">Every socket takes a cut core. Each cut costs ${c.ksh} Key Shards, ${c.ore} ore, ${c.herb} herbs, ${c.hide} hide and ${fmt(c.gold)} gold. Your gathering skill (${craftSkill().toFixed(1)}) gives a <b>${Math.round(coreBonus()*100)}%</b> chance to cut a second core for free. You have ${S.up.ksh||0} Key Shards.</p>
+ return `<h3 class="sech">Jewelcrafting: socket cores</h3><p class="kmut" style="margin:0 0 8px">Every socket takes a cut core. Each cut costs ${c.ksh} Key Shards, ${c.ore} ore, ${c.herb} herbs, ${c.hide} hide and ${fmt(c.gold)} gold. Your gathering skill (${craftSkill().toFixed(1)}) gives a <b>${Math.round(coreBonus()*100)}%</b> chance to cut a second core for free.${specOn('jewel')?' Jeweler adds an independent 20% chance for another core (up to 3 total).':''} You have ${S.up.ksh||0} Key Shards.</p>
  <div class="cgrid">${Object.entries(SOC).map(([k,o])=>`<div class="cslot" style="--sc:${o.c}"><b style="color:${o.c}">${o.ic} ${o.n}</b><small>${o.d}</small><small>In your bag: <b class="num">${have[k]|0}</b></small>${qtyUI('j'+k,mx,1,'','corecut',k,'Cut',coreCost())}</div>`).join('')}</div>`; }
+/* Display final item rarity, not just the minimum rarity selected by craftGear.
+   makeItem rolls from that minimum upward; a breakthrough promotes Rare/Epic one step, capped at Legendary. */
+function craftFinalOdds(){
+ const o=craftOdds(), catalyst=!!(S.useCata&&(S.mats.cata|0)>0), breakthrough=btChance('smith')+(catalyst?.05:0), base=[0,0,0,0,0];
+ const mins=[[2,o.ra],[3,o.ep],[4,o.leg]];
+ for(const [min,p] of mins){ const total=RAR.slice(min,5).reduce((n,r)=>n+r.w,0); for(let r=min;r<=4;r++) base[r]+=p*RAR[r].w/total; }
+ const ra=base[2]*(1-breakthrough), ep=base[3]*(1-breakthrough)+base[2]*breakthrough, leg=base[4]+base[3]*breakthrough;
+ return {ra,ep,leg,breakthrough,catalyst};
+}
+/* Largest-remainder rounding gives one-decimal labels that always add to 100%. */
+function craftOddsLabels(o){
+ const keys=['ra','ep','leg'], raw=keys.map(k=>o[k]*1000), units=raw.map(Math.floor), left=1000-units.reduce((a,b)=>a+b,0);
+ const order=[0,1,2].sort((a,b)=>(raw[b]-units[b])-(raw[a]-units[a])||a-b);
+ for(let i=0;i<left;i++) units[order[i%order.length]]++;
+ return Object.fromEntries(keys.map((k,i)=>[k,(units[i]/10).toFixed(1)+'%']));
+}
 function craftHTML(){
- const o=craftOdds(), k=craftSkill(), bc=btChance('smith')+(S.useCata&&(S.mats.cata|0)>0?.05:0);
- return `<div class="forgei"><div class="fchips"><span class="fch"><small>Item level</small><b>${craftIl()}</b><em>/ ${CRAFT_IL}</em></span><span class="fch"><small>Skill</small><b>${k.toFixed(1)}</b></span><span class="fch r2"><small>Rare</small><b>${Math.round(o.ra*100)}%</b></span><span class="fch r3"><small>Epic</small><b>${Math.round(o.ep*100)}%</b></span><span class="fch r4"><small>Legendary</small><b>${(o.leg*100).toFixed(1)}%</b></span><span class="fch bt" title="A breakthrough raises the rarity, rolls 2 to 3 bonus stats and up to 2 extra sockets"><small>&#x2726; Breakthrough</small><b>${Math.round(bc*1000)/10}%</b></span></div>
+ const o=craftFinalOdds(), labels=craftOddsLabels(o), k=craftSkill(), bc=o.breakthrough;
+ return `<div class="forgei"><div class="fchips"><span class="fch"><small>Item level</small><b>${craftIl()}</b><em>/ ${CRAFT_IL+(mstR('smith')>=MSTMAX?5:0)}</em></span><span class="fch"><small>Skill</small><b>${k.toFixed(1)}</b></span><span class="fch r2"><small>Rare</small><b>${labels.ra}</b></span><span class="fch r3"><small>Epic</small><b>${labels.ep}</b></span><span class="fch r4"><small>Legendary</small><b>${labels.leg}</b></span><span class="fch bt" title="A breakthrough raises Rare or Epic by one rarity tier, capped at Legendary; it rolls 2 to 3 bonus stats and up to 2 extra sockets"><small>&#x2726; Breakthrough</small><b>${(bc*100).toFixed(1)}%</b></span></div>
+ <p class="kmut" style="margin:6px 0 8px">Final rarity odds for the <b>next craft</b>, including breakthrough promotion. Breakthrough can also occur on Legendary gear, so its chance is separate. ${o.catalyst?'Includes one Ember Catalyst; later crafts revert to normal when supplies run out.':S.useCata?'No Ember Catalysts available; normal odds shown.':'No catalyst included.'}</p>
  <button type="button" class="catab${S.useCata?' on':''}" data-act="cata" aria-pressed="${!!S.useCata}"><span class="catak"><i></i></span>Ember Catalyst <small>+5% breakthrough, 1 per craft</small><b class="num">${fmt(S.mats.cata|0)}</b></button></div>
  <div class="cgrid">${SLK.map(sl=>{ const c=craftCost(sl); return `<div class="cslot"><b>${SL[sl].n}</b><small class="cslab">${craftLabel(sl)}</small>${qtyUI('g'+sl,canMake(c),1,'','craftg',sl,'Craft',c)}</div>`; }).join('')}</div>
  <p class="kmut fnote">Crafted gear fills gaps while you level; endgame gear comes from dungeons, raids and Mythic+. Every craft raises your gathering skills, and each skill level adds 0.1% damage and health (now <b>+${(mastery()*100).toFixed(1)}%</b>).</p>`;
