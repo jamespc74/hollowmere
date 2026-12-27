@@ -1,0 +1,9 @@
+⚔️ **Mourngarde Update**
+
+The new playable test version is available on PC and mobile! I'm still working on connecting the full multiplayer experience, but feel free to play solo and test things out in the meantime. Any bugs or feedback are appreciated.
+
+This is a test build, so solo progress will stay separate from the official multiplayer realm when it's ready.
+
+Play here: https://play-mourngarde.pages.dev/
+
+Thanks for your patience and support! 🫡
